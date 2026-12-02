@@ -59,3 +59,8 @@ them unused.
 - Keep legacy identities server-controlled and link only an unambiguous verified email; original ownership must not be inferred from client metadata.
 - Resolve store artwork from managed asset pointers through `src/config.ts`; this preserves the source filename catalog without raw media copies.
 - Keep inactive source schemas without restoring missing UI; source capability preservation does not authorize new features.
+
+## Admin dashboard and live catalog
+- The database (catalog_games/packages/discounts, site_content, store_settings, promotional_banners) is the source of truth for the public catalog; `src/data/catalog.ts` only seeds it once and supplies per-game account/server fields. Why: admin edits must reach the public site.
+- Admin writes go only through `/api/admin/store` and `/api/admin/media`, which call `requireAdmin`; the tables stay service-role only. Why: permissions enforced on the backend.
+- Uploaded images live in the private `store-media` bucket and are served by `/api/media/$`. Why: public buckets are blocked in this workspace.
