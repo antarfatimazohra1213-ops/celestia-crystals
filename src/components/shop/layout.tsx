@@ -9,8 +9,7 @@ import { Logo, Sparkle, Wordmark } from "./logo";
 import { SocialIcons } from "./social";
 import { useCart } from "@/lib/cart";
 import { useI18n } from "@/lib/i18n";
-import { STORE, waLink } from "@/config";
-import { GAMES } from "@/data/catalog";
+import { useCatalog, useStoreContact } from "@/lib/catalog-live";
 
 function useNav() {
   const { t } = useI18n();
@@ -104,6 +103,7 @@ function SearchBox({ onDone, id, autoFocus }: { onDone?: () => void; id: string;
 
 function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { t, dir } = useI18n();
+  const { waLink } = useStoreContact();
   const nav = useNav();
   const isActive = useIsActive();
   const panel = useRef<HTMLDivElement>(null);
@@ -331,6 +331,8 @@ function ScrollToTopButton() {
 
 function Footer() {
   const { t, l } = useI18n();
+  const { games: GAMES } = useCatalog();
+  const { waLink, settings } = useStoreContact();
   const nav = useNav();
   return (
     <footer className="mt-24 border-t border-border bg-[hsl(346_60%_95%)]">
@@ -357,7 +359,7 @@ function Footer() {
         <div>
           <h2 className="text-lg">{t.footer.contact}</h2>
           <ul className="mt-3 space-y-2 text-sm">
-            <li><a href={waLink()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground/75 hover:text-[hsl(var(--wine))]" data-testid="link-footer-whatsapp"><SiWhatsapp className="h-4 w-4" /><bdi dir="ltr">{STORE.whatsappDisplay}</bdi></a></li>
+            <li><a href={waLink()} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-foreground/75 hover:text-[hsl(var(--wine))]" data-testid="link-footer-whatsapp"><SiWhatsapp className="h-4 w-4" /><bdi dir="ltr">{settings.whatsappDisplay}</bdi></a></li>
             <li><Link href="/faq" className="text-foreground/75 hover:text-[hsl(var(--wine))]">{t.nav.faq}</Link></li>
             <li><Link href="/contact" className="text-foreground/75 hover:text-[hsl(var(--wine))]">{t.nav.contact}</Link></li>
           </ul>

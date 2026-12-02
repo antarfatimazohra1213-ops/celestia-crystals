@@ -55,6 +55,12 @@ export function waLink(text?: string): string  {
   return ((text) !== undefined && (text) !== "") ? `${base}?text=${encodeURIComponent(text)}` : base;
 }
 
+export const STORE_IMAGE_KEYS: ReadonlyArray<string> = [...storeImages.keys()];
+
+/* Built-in artwork keys resolve to managed assets; uploaded media and https URLs pass through. */
 export function img(path: string): string  {
+  if (path.startsWith("/api/media/") || path.startsWith("https://")) {
+    return path;
+  }
   return storeImages.get(path) ?? "";
 }

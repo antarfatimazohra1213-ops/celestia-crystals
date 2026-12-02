@@ -17,7 +17,7 @@ export const Route = createFileRoute("/api/admin/reviews/$id/reject")({
         }
         const { data, error } = await supabaseAdmin.from("customer_reviews")
           .update({ status: "rejected", moderated_at: new Date().toISOString() })
-          .eq("id", id.data).eq("status", "pending").select("id");
+          .eq("id", id.data).neq("status", "rejected").select("id");
         if (error !== null) {
           return s.errorResponse("reviews_unavailable", 503);
         }

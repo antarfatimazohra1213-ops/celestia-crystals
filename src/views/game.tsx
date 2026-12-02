@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Link, useParams } from "@/lib/router-compat";
 import { ArrowLeft, Info, ShieldCheck, ShoppingBag } from "lucide-react";
-import { getGame, isPriced } from '@/data/catalog';
+import { isPriced } from '@/data/catalog';
+import { convertDzd } from '@/lib/catalog-merge';
+import { findGame, useCatalog } from '@/lib/catalog-live';
 import type { Game, Package } from '@/data/catalog';
 import { img } from "@/config";
 import { useCart } from "@/lib/cart";
@@ -16,7 +18,10 @@ function PackageCard({ game, pkg }: { game: Game; pkg: Package }) {
   const { t, lang } = useI18n();
   const { add } = useCart();
   const { toast } = useToast();
+  const { settings } = useCatalog();
   const [qty, setQty] = useState(1);
+  const regular = pkg.regularPriceDzd ?? null;
+  const conversions = isPriced(pkg) ? convertDzd(pkg.priceDzd, settings.exchangeRates) : [];
   const name = amountLabel(game, pkg, lang);
   return (
     <div className="soft-card flex flex-col rounded-[1.5rem] p-2" data-testid={`card-package-${pkg.id}`}>
@@ -28,7 +33,9 @@ function PackageCard({ game, pkg }: { game: Game; pkg: Package }) {
       </div>
       <div className="flex flex-1 flex-col gap-2 px-1.5 pb-1.5 pt-2.5">
         <p className="text-sm font-bold text-[hsl(var(--wine))]">{name}</p>
-        <p className={`text-xs font-semibold ${isPriced(pkg) ? "text-foreground" : "text-[hsl(var(--rose))]"}`} data-testid={`text-price-${pkg.id}`}><bdi>{priceLabel(pkg.priceDzd, lang)}</bdi></p>
+        <p className={`text-xs font-semibold ${isPriced(pkg) ? "text-foreground" : "text-[hsl(var(--rose))]"}`} data-testid={`text-price-${pkg.id}`}><bdi>{priceLabel(pkg.priceDzd, lang)}</bdi>
+          {regular !== null && regular > 0 && <s className="ms-1.5 font-normal text-muted-foreground" data-testid={`text-regular-price-${pkg.id}`}><bdi>{priceLabel(regular, lang)}</bdi></s>}</p>
+        {conversions.length > 0 && <p className="text-[11px] text-muted-foreground" dir="ltr">≈ {conversions.map((c) => `${c.value.toLocaleString("en-US")} ${c.code}`).join(" · ")}</p>}
         <div className="mt-auto flex flex-col gap-2">
           <QtyStepper size="sm" value={qty} onChange={(n) =>{  setQty(Math.min(10, Math.max(1, n))); }} label={t.game.qtyFor(name)} id={pkg.id} />
           <button type="button" data-testid={`button-add-${pkg.id}`}
@@ -44,7 +51,8 @@ function PackageCard({ game, pkg }: { game: Game; pkg: Package }) {
 
 export default function GamePage(): React.JSX.Element  {
   const { slug = "" } = useParams();
-  const game = getGame(slug);
+  const { games } = useCatalog();
+  const game = findGame(games, slug);
   const { t, l } = useI18n();
   usePageMeta(game ? `${game.name} — ${l(game.currency)}` : t.meta.notFoundTitle, game ? t.meta.gameDesc(game.name, l(game.currency)) : t.notFound.body, t.meta.suffix);
   if (!game) {return <NotFound />;}

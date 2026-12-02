@@ -4,6 +4,7 @@ import { Link } from "@/lib/router-compat";
 import { useClerk, useUser } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/lib/format";
+import { AdminNav } from "@/components/admin/admin-shell";
 import { ReviewStars } from "@/components/shop/reviews";
 import { deletePublishedReview, getAdminReviews, moderateReview } from '@/lib/reviews-api';
 import type { AdminReview, ReviewStatus } from '@/lib/reviews-api';
@@ -70,7 +71,8 @@ export default function AdminReviewsPage(): React.JSX.Element  {
   ).format(new Date(value));
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10 sm:py-14">
+    <div className="mx-auto max-w-6xl px-5 py-10 sm:py-14">
+      {user && <AdminNav />}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow">{t.reviews.manageNav}</p>
@@ -137,24 +139,24 @@ export default function AdminReviewsPage(): React.JSX.Element  {
                     <span>{t.reviews.nameLabel}: {((review.name) !== null && (review.name) !== "" ? (review.name) : t.reviews.anonymous)}</span>
                     {((review.orderReference) !== null && (review.orderReference) !== "") && <span>{t.reviews.orderReferenceLabel}: {review.orderReference}</span>}
                   </div>
-                  {status === "pending" && (
-                    <div className="mt-5 flex flex-wrap gap-2">
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {status !== "approved" && (
                       <button type="button" disabled={Boolean(busyId)} onClick={() => void act(review, "approve")}
                         className="btn-rose rounded-full px-5 py-2.5 text-sm font-bold disabled:opacity-60" data-testid={`button-approve-${review.id}`}>
                         {busyId === `${review.id}:approve` ? t.reviews.working : t.reviews.approve}
                       </button>
+                    )}
+                    {status !== "rejected" && (
                       <button type="button" disabled={Boolean(busyId)} onClick={() => void act(review, "reject")}
                         className="btn-outline rounded-full px-5 py-2.5 text-sm font-bold disabled:opacity-60" data-testid={`button-reject-${review.id}`}>
                         {busyId === `${review.id}:reject` ? t.reviews.working : t.reviews.reject}
                       </button>
-                    </div>
-                  )}
-                  {status === "approved" && (
+                    )}
                     <button type="button" disabled={Boolean(busyId)} onClick={() => void act(review, "delete")}
-                      className="btn-outline mt-5 rounded-full px-5 py-2.5 text-sm font-bold disabled:opacity-60" data-testid={`button-delete-${review.id}`}>
+                      className="btn-outline rounded-full px-5 py-2.5 text-sm font-bold text-destructive disabled:opacity-60" data-testid={`button-delete-${review.id}`}>
                       {busyId === `${review.id}:delete` ? t.reviews.working : t.reviews.delete}
                     </button>
-                  )}
+                  </div>
                 </article>
               ))}
             </div>

@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { useLocation, useSearch } from "@/lib/router-compat";
 import { Search, SearchX } from "lucide-react";
-import { CATEGORIES, GAMES } from '@/data/catalog';
+import { CATEGORIES } from '@/data/catalog';
+import { useCatalog } from '@/lib/catalog-live';
 import { useI18n } from "@/lib/i18n";
 import { en, ar } from "@/lib/dict";
 import { norm, usePageMeta } from "@/lib/format";
@@ -14,6 +15,7 @@ const chip = (active: boolean): string  => `shrink-0 rounded-full border px-4 py
 
 export default function Games(): React.JSX.Element  {
   const { t } = useI18n();
+  const { games: GAMES } = useCatalog();
   const search = useSearch();
   const [, navigate] = useLocation();
   const params = new URLSearchParams(search);
@@ -46,7 +48,7 @@ export default function Games(): React.JSX.Element  {
     if (sort === "za") {out = out.toSorted((a, b) => b.name.localeCompare(a.name));}
     if (sort === "packages") {out = out.toSorted((a, b) => b.packages.length - a.packages.length);}
     return out;
-  }, [q, popular, cat, sort]);
+  }, [GAMES, q, popular, cat, sort]);
 
 
   return (

@@ -73,6 +73,169 @@ export type Database = {
         }
         Relationships: []
       }
+      catalog_discounts: {
+        Row: {
+          active: boolean
+          created_at: string
+          detail_ar: string
+          detail_en: string
+          ends_at: string | null
+          id: string
+          package_id: string
+          sale_price_dzd: number
+          starts_at: string | null
+          title_ar: string
+          title_en: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          detail_ar?: string
+          detail_en?: string
+          ends_at?: string | null
+          id?: string
+          package_id: string
+          sale_price_dzd: number
+          starts_at?: string | null
+          title_ar?: string
+          title_en: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          detail_ar?: string
+          detail_en?: string
+          ends_at?: string | null
+          id?: string
+          package_id?: string
+          sale_price_dzd?: number
+          starts_at?: string | null
+          title_ar?: string
+          title_en?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalog_discounts_package_id_fkey"
+            columns: ["package_id"]
+            isOneToOne: false
+            referencedRelation: "catalog_packages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      catalog_games: {
+        Row: {
+          available: boolean
+          category: string
+          created_at: string
+          currency_ar: string
+          currency_en: string
+          description_ar: string
+          description_en: string
+          featured: boolean
+          image: string
+          name: string
+          name_ar: string
+          popular: boolean
+          position: number
+          slug: string
+          tagline_ar: string
+          tagline_en: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          available?: boolean
+          category?: string
+          created_at?: string
+          currency_ar?: string
+          currency_en?: string
+          description_ar?: string
+          description_en?: string
+          featured?: boolean
+          image?: string
+          name: string
+          name_ar?: string
+          popular?: boolean
+          position?: number
+          slug: string
+          tagline_ar?: string
+          tagline_en?: string
+          updated_at?: string
+        }
+        Update: {
+          available?: boolean
+          category?: string
+          created_at?: string
+          currency_ar?: string
+          currency_en?: string
+          description_ar?: string
+          description_en?: string
+          featured?: boolean
+          image?: string
+          name?: string
+          name_ar?: string
+          popular?: boolean
+          position?: number
+          slug?: string
+          tagline_ar?: string
+          tagline_en?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      catalog_packages: {
+        Row: {
+          amount: number | null
+          available: boolean
+          created_at: string
+          game_slug: string
+          id: string
+          name_ar: string | null
+          name_en: string | null
+          position: number
+          price_dzd: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          available?: boolean
+          created_at?: string
+          game_slug: string
+          id: string
+          name_ar?: string | null
+          name_en?: string | null
+          position?: number
+          price_dzd?: number | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number | null
+          available?: boolean
+          created_at?: string
+          game_slug?: string
+          id?: string
+          name_ar?: string | null
+          name_en?: string | null
+          position?: number
+          price_dzd?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalog_packages_game_slug_fkey"
+            columns: ["game_slug"]
+            isOneToOne: false
+            referencedRelation: "catalog_games"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       customer_order_notifications: {
         Row: {
           created_at: string
@@ -484,6 +647,31 @@ export type Database = {
           },
         ]
       }
+      site_content: {
+        Row: {
+          key: string
+          updated_at: string
+          value_ar: string
+          value_en: string
+          visible: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          updated_at?: string
+          value_ar?: string
+          value_en?: string
+          visible?: boolean
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value_ar?: string
+          value_en?: string
+          visible?: boolean
+        }
+        Relationships: []
+      }
       store_admin_bindings: {
         Row: {
           claimed_at: string
@@ -513,6 +701,58 @@ export type Database = {
         }
         Update: {
           email?: string
+        }
+        Relationships: []
+      }
+      store_settings: {
+        Row: {
+          catalog_seeded_at: string | null
+          contact_email: string | null
+          currency: string
+          exchange_rates: NonNullable<Json>
+          facebook_url: string | null
+          id: number
+          instagram_url: string | null
+          max_qty: number
+          messenger_url: string | null
+          store_name: string
+          updated_at: string
+          updated_by: string | null
+          whatsapp_display: string
+          whatsapp_number: string
+        }
+        ComputedFields: never
+        Insert: {
+          catalog_seeded_at?: string | null
+          contact_email?: string | null
+          currency?: string
+          exchange_rates?: NonNullable<Json>
+          facebook_url?: string | null
+          id?: number
+          instagram_url?: string | null
+          max_qty?: number
+          messenger_url?: string | null
+          store_name?: string
+          updated_at?: string
+          updated_by?: string | null
+          whatsapp_display?: string
+          whatsapp_number?: string
+        }
+        Update: {
+          catalog_seeded_at?: string | null
+          contact_email?: string | null
+          currency?: string
+          exchange_rates?: NonNullable<Json>
+          facebook_url?: string | null
+          id?: number
+          instagram_url?: string | null
+          max_qty?: number
+          messenger_url?: string | null
+          store_name?: string
+          updated_at?: string
+          updated_by?: string | null
+          whatsapp_display?: string
+          whatsapp_number?: string
         }
         Relationships: []
       }

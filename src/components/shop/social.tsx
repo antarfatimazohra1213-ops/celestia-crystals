@@ -1,15 +1,16 @@
 import { SiFacebook, SiInstagram, SiWhatsapp } from "react-icons/si";
-import { SOCIAL, STORE, waLink } from "@/config";
+import { useStoreContact } from "@/lib/catalog-live";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
 
 type Item = { key: "whatsapp" | "instagram" | "facebook"; Icon: typeof SiWhatsapp; url: string | null; sub?: string };
 
 export function useSocialItems(): Array<Item> {
+  const { waLink, settings } = useStoreContact();
   return [
-    { key: "whatsapp", Icon: SiWhatsapp, url: waLink(), sub: STORE.whatsappDisplay },
-    { key: "instagram", Icon: SiInstagram, url: SOCIAL.instagram },
-    { key: "facebook", Icon: SiFacebook, url: SOCIAL.facebook },
+    { key: "whatsapp", Icon: SiWhatsapp, url: settings.whatsappNumber === "" ? null : waLink(), sub: settings.whatsappDisplay },
+    { key: "instagram", Icon: SiInstagram, url: settings.instagramUrl },
+    { key: "facebook", Icon: SiFacebook, url: settings.facebookUrl },
   ];
 }
 

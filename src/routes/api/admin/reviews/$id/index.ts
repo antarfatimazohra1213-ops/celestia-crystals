@@ -16,7 +16,7 @@ export const Route = createFileRoute("/api/admin/reviews/$id/")({
           return s.errorResponse("invalid_id", 400);
         }
         const { data, error } = await supabaseAdmin.from("customer_reviews").delete()
-          .eq("id", id.data).eq("status", "approved").select("id");
+          .eq("id", id.data).select("id");
         if (error !== null) {
           return s.errorResponse("reviews_unavailable", 503);
         }

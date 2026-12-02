@@ -15,6 +15,13 @@
       "when": 1796215480522,
       "tag": "0001_preserve_legacy_tables_and_verified_identity_mapping",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796217303693,
+      "tag": "0002_admin_dashboard_catalog_content_settings",
+      "breakpoints": true
     }
   ]
 }

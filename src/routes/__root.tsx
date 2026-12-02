@@ -15,6 +15,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { ErrorBoundary, type ErrorFallbackProps } from "@/components/error-boundary";
 import { Layout } from "@/components/shop/layout";
 import { CartProvider } from "@/lib/cart";
+import { CatalogProvider, publicCatalogQuery } from "@/lib/catalog-live";
 import { I18nProvider, useI18n } from "@/lib/i18n";
 import { AdminSessionGuard, AuthProvider } from "@/lib/auth";
 import { useLocation } from "@/lib/router-compat";
@@ -64,6 +65,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: ({ context }) => context.queryClient.ensureQueryData(publicCatalogQuery),
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -134,6 +136,7 @@ function RootComponent(): ReactNode {
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         <TooltipProvider>
+          <CatalogProvider>
           <CartProvider>
             <AuthProvider>
               <AdminSessionGuard />
@@ -145,6 +148,7 @@ function RootComponent(): ReactNode {
               </Layout>
             </AuthProvider>
           </CartProvider>
+          </CatalogProvider>
           <Toaster />
         </TooltipProvider>
       </I18nProvider>

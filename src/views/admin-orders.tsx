@@ -9,6 +9,7 @@ import type { CustomerOrderStatusValue } from '@/lib/api-client';
 import { useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@/lib/i18n";
 import { formatDZD, usePageMeta } from "@/lib/format";
+import { AdminNav } from "@/components/admin/admin-shell";
 
 const STATUS_OPTIONS: Array<CustomerOrderStatusValue> = ["pending", "accepted", "processing", "completed", "rejected"];
 const FILTER_OPTIONS: Array<CustomerOrderStatusValue | "all"> = ["all", ...STATUS_OPTIONS];
@@ -127,7 +128,8 @@ export default function AdminOrdersPage(): React.JSX.Element  {
 
   const result = query.data;
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10 sm:py-14">
+    <div className="mx-auto max-w-6xl px-5 py-10 sm:py-14">
+      <AdminNav />
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow">{t.orders.dashboardEyebrow}</p>

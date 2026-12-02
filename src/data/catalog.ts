@@ -15,7 +15,7 @@ export type ServerField =
   | { kind: "select"; label: L; options: Array<{ value: string; label: L }> }
   | { kind: "text"; label: L; placeholder: L; hint?: L };
 
-export type Package = { id: string; priceDzd: number | null } & (
+export type Package = { id: string; priceDzd: number | null; regularPriceDzd?: number | null } & (
   | { amount: number; name?: L }
   | { amount: null; name: L }
 );

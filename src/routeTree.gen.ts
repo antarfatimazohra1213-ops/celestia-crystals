@@ -28,8 +28,12 @@ import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminContentRouteImport } from './routes/admin.content'
+import { Route as AdminDiscountsRouteImport } from './routes/admin.discounts'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
+import { Route as AdminProductsRouteImport } from './routes/admin.products'
 import { Route as AdminReviewsRouteImport } from './routes/admin.reviews'
+import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminWalletRouteImport } from './routes/admin.wallet'
 import { Route as ApiHealthzRouteImport } from './routes/api/healthz'
 import { Route as ApiOrderPaymentMethodsRouteImport } from './routes/api/order-payment-methods'
@@ -37,7 +41,11 @@ import { Route as GameSlugRouteImport } from './routes/game.$slug'
 import { Route as OrderStatusReferenceRouteImport } from './routes/order-status.$reference'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
 import { Route as ApiAdminAccessRouteImport } from './routes/api/admin/access'
+import { Route as ApiAdminMediaRouteImport } from './routes/api/admin/media'
 import { Route as ApiAdminOrderEmailSettingsRouteImport } from './routes/api/admin/order-email-settings'
+import { Route as ApiAdminOverviewRouteImport } from './routes/api/admin/overview'
+import { Route as ApiAdminStoreRouteImport } from './routes/api/admin/store'
+import { Route as ApiMediaSplatRouteImport } from './routes/api/media/$'
 import { Route as ApiOrdersIndexRouteImport } from './routes/api/orders/index'
 import { Route as ApiReviewsIndexRouteImport } from './routes/api/reviews/index'
 import { Route as ApiAdminOrderNotificationsIndexRouteImport } from './routes/api/admin/order-notifications/index'
@@ -156,14 +164,34 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminContentRoute = AdminContentRouteImport.update({
+  id: '/admin/content',
+  path: '/admin/content',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminDiscountsRoute = AdminDiscountsRouteImport.update({
+  id: '/admin/discounts',
+  path: '/admin/discounts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminOrdersRoute = AdminOrdersRouteImport.update({
   id: '/admin/orders',
   path: '/admin/orders',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminProductsRoute = AdminProductsRouteImport.update({
+  id: '/admin/products',
+  path: '/admin/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminReviewsRoute = AdminReviewsRouteImport.update({
   id: '/admin/reviews',
   path: '/admin/reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/admin/settings',
+  path: '/admin/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminWalletRoute = AdminWalletRouteImport.update({
@@ -201,12 +229,32 @@ const ApiAdminAccessRoute = ApiAdminAccessRouteImport.update({
   path: '/api/admin/access',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminMediaRoute = ApiAdminMediaRouteImport.update({
+  id: '/api/admin/media',
+  path: '/api/admin/media',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminOrderEmailSettingsRoute =
   ApiAdminOrderEmailSettingsRouteImport.update({
     id: '/api/admin/order-email-settings',
     path: '/api/admin/order-email-settings',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiAdminOverviewRoute = ApiAdminOverviewRouteImport.update({
+  id: '/api/admin/overview',
+  path: '/api/admin/overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminStoreRoute = ApiAdminStoreRouteImport.update({
+  id: '/api/admin/store',
+  path: '/api/admin/store',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMediaSplatRoute = ApiMediaSplatRouteImport.update({
+  id: '/api/media/$',
+  path: '/api/media/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOrdersIndexRoute = ApiOrdersIndexRouteImport.update({
   id: '/api/orders/',
   path: '/api/orders/',
@@ -351,8 +399,12 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/wallet': typeof WalletRoute
+  '/admin/content': typeof AdminContentRoute
+  '/admin/discounts': typeof AdminDiscountsRoute
   '/admin/orders': typeof AdminOrdersRoute
+  '/admin/products': typeof AdminProductsRoute
   '/admin/reviews': typeof AdminReviewsRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/wallet': typeof AdminWalletRoute
   '/api/healthz': typeof ApiHealthzRoute
   '/api/order-payment-methods': typeof ApiOrderPaymentMethodsRoute
@@ -361,7 +413,11 @@ export interface FileRoutesByFullPath {
   '/product/$slug': typeof ProductSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/api/admin/access': typeof ApiAdminAccessRoute
+  '/api/admin/media': typeof ApiAdminMediaRoute
   '/api/admin/order-email-settings': typeof ApiAdminOrderEmailSettingsRoute
+  '/api/admin/overview': typeof ApiAdminOverviewRoute
+  '/api/admin/store': typeof ApiAdminStoreRoute
+  '/api/media/$': typeof ApiMediaSplatRoute
   '/api/orders/': typeof ApiOrdersIndexRoute
   '/api/reviews/': typeof ApiReviewsIndexRoute
   '/api/admin/order-payment-methods/$method': typeof ApiAdminOrderPaymentMethodsMethodRoute
@@ -404,8 +460,12 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/wallet': typeof WalletRoute
+  '/admin/content': typeof AdminContentRoute
+  '/admin/discounts': typeof AdminDiscountsRoute
   '/admin/orders': typeof AdminOrdersRoute
+  '/admin/products': typeof AdminProductsRoute
   '/admin/reviews': typeof AdminReviewsRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/wallet': typeof AdminWalletRoute
   '/api/healthz': typeof ApiHealthzRoute
   '/api/order-payment-methods': typeof ApiOrderPaymentMethodsRoute
@@ -414,7 +474,11 @@ export interface FileRoutesByTo {
   '/product/$slug': typeof ProductSlugRoute
   '/admin': typeof AdminIndexRoute
   '/api/admin/access': typeof ApiAdminAccessRoute
+  '/api/admin/media': typeof ApiAdminMediaRoute
   '/api/admin/order-email-settings': typeof ApiAdminOrderEmailSettingsRoute
+  '/api/admin/overview': typeof ApiAdminOverviewRoute
+  '/api/admin/store': typeof ApiAdminStoreRoute
+  '/api/media/$': typeof ApiMediaSplatRoute
   '/api/orders': typeof ApiOrdersIndexRoute
   '/api/reviews': typeof ApiReviewsIndexRoute
   '/api/admin/order-payment-methods/$method': typeof ApiAdminOrderPaymentMethodsMethodRoute
@@ -458,8 +522,12 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/wallet': typeof WalletRoute
+  '/admin/content': typeof AdminContentRoute
+  '/admin/discounts': typeof AdminDiscountsRoute
   '/admin/orders': typeof AdminOrdersRoute
+  '/admin/products': typeof AdminProductsRoute
   '/admin/reviews': typeof AdminReviewsRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/admin/wallet': typeof AdminWalletRoute
   '/api/healthz': typeof ApiHealthzRoute
   '/api/order-payment-methods': typeof ApiOrderPaymentMethodsRoute
@@ -468,7 +536,11 @@ export interface FileRoutesById {
   '/product/$slug': typeof ProductSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/api/admin/access': typeof ApiAdminAccessRoute
+  '/api/admin/media': typeof ApiAdminMediaRoute
   '/api/admin/order-email-settings': typeof ApiAdminOrderEmailSettingsRoute
+  '/api/admin/overview': typeof ApiAdminOverviewRoute
+  '/api/admin/store': typeof ApiAdminStoreRoute
+  '/api/media/$': typeof ApiMediaSplatRoute
   '/api/orders/': typeof ApiOrdersIndexRoute
   '/api/reviews/': typeof ApiReviewsIndexRoute
   '/api/admin/order-payment-methods/$method': typeof ApiAdminOrderPaymentMethodsMethodRoute
@@ -513,8 +585,12 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/wallet'
+    | '/admin/content'
+    | '/admin/discounts'
     | '/admin/orders'
+    | '/admin/products'
     | '/admin/reviews'
+    | '/admin/settings'
     | '/admin/wallet'
     | '/api/healthz'
     | '/api/order-payment-methods'
@@ -523,7 +599,11 @@ export interface FileRouteTypes {
     | '/product/$slug'
     | '/admin/'
     | '/api/admin/access'
+    | '/api/admin/media'
     | '/api/admin/order-email-settings'
+    | '/api/admin/overview'
+    | '/api/admin/store'
+    | '/api/media/$'
     | '/api/orders/'
     | '/api/reviews/'
     | '/api/admin/order-payment-methods/$method'
@@ -566,8 +646,12 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/wallet'
+    | '/admin/content'
+    | '/admin/discounts'
     | '/admin/orders'
+    | '/admin/products'
     | '/admin/reviews'
+    | '/admin/settings'
     | '/admin/wallet'
     | '/api/healthz'
     | '/api/order-payment-methods'
@@ -576,7 +660,11 @@ export interface FileRouteTypes {
     | '/product/$slug'
     | '/admin'
     | '/api/admin/access'
+    | '/api/admin/media'
     | '/api/admin/order-email-settings'
+    | '/api/admin/overview'
+    | '/api/admin/store'
+    | '/api/media/$'
     | '/api/orders'
     | '/api/reviews'
     | '/api/admin/order-payment-methods/$method'
@@ -619,8 +707,12 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sign-up'
     | '/wallet'
+    | '/admin/content'
+    | '/admin/discounts'
     | '/admin/orders'
+    | '/admin/products'
     | '/admin/reviews'
+    | '/admin/settings'
     | '/admin/wallet'
     | '/api/healthz'
     | '/api/order-payment-methods'
@@ -629,7 +721,11 @@ export interface FileRouteTypes {
     | '/product/$slug'
     | '/admin/'
     | '/api/admin/access'
+    | '/api/admin/media'
     | '/api/admin/order-email-settings'
+    | '/api/admin/overview'
+    | '/api/admin/store'
+    | '/api/media/$'
     | '/api/orders/'
     | '/api/reviews/'
     | '/api/admin/order-payment-methods/$method'
@@ -673,8 +769,12 @@ export interface RootRouteChildren {
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   WalletRoute: typeof WalletRoute
+  AdminContentRoute: typeof AdminContentRoute
+  AdminDiscountsRoute: typeof AdminDiscountsRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
+  AdminProductsRoute: typeof AdminProductsRoute
   AdminReviewsRoute: typeof AdminReviewsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
   AdminWalletRoute: typeof AdminWalletRoute
   ApiHealthzRoute: typeof ApiHealthzRoute
   ApiOrderPaymentMethodsRoute: typeof ApiOrderPaymentMethodsRoute
@@ -683,7 +783,11 @@ export interface RootRouteChildren {
   ProductSlugRoute: typeof ProductSlugRoute
   AdminIndexRoute: typeof AdminIndexRoute
   ApiAdminAccessRoute: typeof ApiAdminAccessRoute
+  ApiAdminMediaRoute: typeof ApiAdminMediaRoute
   ApiAdminOrderEmailSettingsRoute: typeof ApiAdminOrderEmailSettingsRoute
+  ApiAdminOverviewRoute: typeof ApiAdminOverviewRoute
+  ApiAdminStoreRoute: typeof ApiAdminStoreRoute
+  ApiMediaSplatRoute: typeof ApiMediaSplatRoute
   ApiOrdersIndexRoute: typeof ApiOrdersIndexRoute
   ApiReviewsIndexRoute: typeof ApiReviewsIndexRoute
   ApiAdminOrderPaymentMethodsMethodRoute: typeof ApiAdminOrderPaymentMethodsMethodRoute
@@ -843,6 +947,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/content': {
+      id: '/admin/content'
+      path: '/admin/content'
+      fullPath: '/admin/content'
+      preLoaderRoute: typeof AdminContentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/discounts': {
+      id: '/admin/discounts'
+      path: '/admin/discounts'
+      fullPath: '/admin/discounts'
+      preLoaderRoute: typeof AdminDiscountsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/orders': {
       id: '/admin/orders'
       path: '/admin/orders'
@@ -850,11 +968,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/products': {
+      id: '/admin/products'
+      path: '/admin/products'
+      fullPath: '/admin/products'
+      preLoaderRoute: typeof AdminProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/reviews': {
       id: '/admin/reviews'
       path: '/admin/reviews'
       fullPath: '/admin/reviews'
       preLoaderRoute: typeof AdminReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/settings': {
+      id: '/admin/settings'
+      path: '/admin/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/wallet': {
@@ -906,11 +1038,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminAccessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/media': {
+      id: '/api/admin/media'
+      path: '/api/admin/media'
+      fullPath: '/api/admin/media'
+      preLoaderRoute: typeof ApiAdminMediaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/order-email-settings': {
       id: '/api/admin/order-email-settings'
       path: '/api/admin/order-email-settings'
       fullPath: '/api/admin/order-email-settings'
       preLoaderRoute: typeof ApiAdminOrderEmailSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/overview': {
+      id: '/api/admin/overview'
+      path: '/api/admin/overview'
+      fullPath: '/api/admin/overview'
+      preLoaderRoute: typeof ApiAdminOverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/store': {
+      id: '/api/admin/store'
+      path: '/api/admin/store'
+      fullPath: '/api/admin/store'
+      preLoaderRoute: typeof ApiAdminStoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/media/$': {
+      id: '/api/media/$'
+      path: '/api/media/$'
+      fullPath: '/api/media/$'
+      preLoaderRoute: typeof ApiMediaSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/orders/': {
@@ -1089,8 +1249,12 @@ const rootRouteChildren: RootRouteChildren = {
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   WalletRoute: WalletRoute,
+  AdminContentRoute: AdminContentRoute,
+  AdminDiscountsRoute: AdminDiscountsRoute,
   AdminOrdersRoute: AdminOrdersRoute,
+  AdminProductsRoute: AdminProductsRoute,
   AdminReviewsRoute: AdminReviewsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
   AdminWalletRoute: AdminWalletRoute,
   ApiHealthzRoute: ApiHealthzRoute,
   ApiOrderPaymentMethodsRoute: ApiOrderPaymentMethodsRoute,
@@ -1099,7 +1263,11 @@ const rootRouteChildren: RootRouteChildren = {
   ProductSlugRoute: ProductSlugRoute,
   AdminIndexRoute: AdminIndexRoute,
   ApiAdminAccessRoute: ApiAdminAccessRoute,
+  ApiAdminMediaRoute: ApiAdminMediaRoute,
   ApiAdminOrderEmailSettingsRoute: ApiAdminOrderEmailSettingsRoute,
+  ApiAdminOverviewRoute: ApiAdminOverviewRoute,
+  ApiAdminStoreRoute: ApiAdminStoreRoute,
+  ApiMediaSplatRoute: ApiMediaSplatRoute,
   ApiOrdersIndexRoute: ApiOrdersIndexRoute,
   ApiReviewsIndexRoute: ApiReviewsIndexRoute,
   ApiAdminOrderPaymentMethodsMethodRoute:

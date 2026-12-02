@@ -1,27 +1,13 @@
 import { z } from "zod";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { getGame, getPackage, isPriced } from '@/data/catalog';
+import { getPackage, isPriced } from '@/data/catalog';
+import { findGame, useCatalog } from "@/lib/catalog-live";
 import type { Game, Package } from '@/data/catalog';
 import { STORE } from "@/config";
 
-/* Celestia cart namespace. Only the immediately previous game cart is migrated, once. */
+/* Celestia cart namespace. */
 const KEY = "celestia-cart-v1";
-const LEGACY_KEY = "lauren-cart-v1";
-const MIGRATED_FLAG = "celestia-cart-migrated";
-
-function migrateOnce() {
-  try {
-    const ls = window.localStorage;
-    if (((ls.getItem(MIGRATED_FLAG)) !== null && (ls.getItem(MIGRATED_FLAG)) !== "")) {return;}
-    ls.setItem(MIGRATED_FLAG, "1");
-    if (ls.getItem(KEY) !== null) {return;}
-    const legacy = ls.getItem(LEGACY_KEY);
-    if (((legacy) !== null && (legacy) !== "")) {ls.setItem(KEY, legacy);}
-  } catch {
-    /* storage unavailable */
-  }
-}
 
 export type CartLine = { game: string; pkg: string; qty: number };
 export type ResolvedLine = { key: string; game: Game; pkg: Package; qty: number; unit: number | null; lineTotal: number | null };
@@ -46,14 +32,9 @@ export const clampQty = (n: number): number  => {
   return Math.min(STORE.maxQty, Math.max(1, v));
 };
 
-const valid = (game: string, pkg: string): boolean => {
-  const found = getGame(game);
-  return found !== undefined && getPackage(found, pkg) !== undefined;
-};
 
 const storedCartLine = z.object({ game: z.string(), pkg: z.string(), qty: z.coerce.number().default(1) });
 function load(): Array<CartLine> {
-  migrateOnce();
   try {
     const raw = window.localStorage.getItem(KEY);
     if (raw === null || raw === "") { return []; }
@@ -63,7 +44,6 @@ function load(): Array<CartLine> {
       const parsed = storedCartLine.safeParse(candidate);
       if (!parsed.success) { continue; }
       const { game, pkg, qty } = parsed.data;
-      if (!valid(game, pkg)) { continue; }
       const key = lineKey(game, pkg);
       const previous = map.get(key);
       map.set(key, { game, pkg, qty: clampQty((previous?.qty ?? 0) + clampQty(qty)) });
@@ -90,6 +70,7 @@ type Ctx = {
 const CartContext = createContext<Ctx | null>(null);
 
 export function CartProvider({ children }: { children: ReactNode }): React.JSX.Element  {
+  const { games } = useCatalog();
   const [items, setItems] = useState<Array<CartLine>>(() => (typeof window === "undefined" ? [] : load()));
   const itemsRef = useRef(items);
 
@@ -119,14 +100,15 @@ export function CartProvider({ children }: { children: ReactNode }): React.JSX.E
   }, []);
 
   const add = useCallback((game: string, pkg: string, qty = 1) => {
-    if (!valid(game, pkg)) {return;}
+    const known = findGame(games, game);
+    if (known === undefined || getPackage(known, pkg) === undefined) {return;}
     const prev = itemsRef.current;
     const found = prev.find((l) => l.game === game && l.pkg === pkg);
     const next = found
       ? prev.map((l) => (l === found ? { ...l, qty: clampQty(l.qty + clampQty(qty)) } : l))
       : [...prev, { game, pkg, qty: clampQty(qty) }];
     commitItems(next);
-  }, [commitItems]);
+  }, [commitItems, games]);
   const setQty = useCallback((key: string, qty: number): void  => {
     commitItems(itemsRef.current.map((l) => (lineKey(l.game, l.pkg) === key ? { ...l, qty: clampQty(qty) } : l)));
   }, [commitItems]);
@@ -141,7 +123,7 @@ export function CartProvider({ children }: { children: ReactNode }): React.JSX.E
   const value = useMemo(() => {
     const lines: Array<ResolvedLine> = [];
     for (const l of items) {
-      const game = getGame(l.game);
+      const game = findGame(games, l.game);
       const pkg = game === undefined ? undefined : getPackage(game, l.pkg);
       if (game === undefined || pkg === undefined) {continue;}
       const unit = isPriced(pkg) ? pkg.priceDzd : null;
@@ -157,7 +139,7 @@ export function CartProvider({ children }: { children: ReactNode }): React.JSX.E
       total: unpricedCount === 0 && lines.length > 0 ? knownSubtotal : null,
       add, setQty, remove, removeMany, clear,
     };
-  }, [items, add, setQty, remove, removeMany, clear]);
+  }, [items, games, add, setQty, remove, removeMany, clear]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

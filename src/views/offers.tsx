@@ -1,14 +1,17 @@
 import { Link } from "@/lib/router-compat";
 import { Gift } from "lucide-react";
 import { SiWhatsapp } from "react-icons/si";
-import { OFFERS, getGame, getPackage } from "@/data/catalog";
-import { img, waLink } from "@/config";
+import { getPackage } from "@/data/catalog";
+import { img } from "@/config";
+import { findGame, useCatalog, useStoreContact } from "@/lib/catalog-live";
 import { useI18n } from "@/lib/i18n";
-import { amountLabel, usePageMeta } from "@/lib/format";
+import { amountLabel, priceLabel, usePageMeta } from "@/lib/format";
 import { PageHead } from "@/components/shop/page-head";
 
 export default function Offers(): React.JSX.Element  {
   const { t, l, lang } = useI18n();
+  const { offers: OFFERS, games } = useCatalog();
+  const { waLink } = useStoreContact();
   usePageMeta(t.meta.offersTitle, t.meta.offersDesc, t.meta.suffix);
   return (
     <>
@@ -27,12 +30,12 @@ export default function Offers(): React.JSX.Element  {
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             {OFFERS.map((o) => {
-              const g = getGame(o.gameSlug); const p = g && getPackage(g, o.packageId);
+              const g = findGame(games, o.gameSlug); const p = g && getPackage(g, o.packageId);
               if (!g || !p) {return null;}
               return (
-                <Link key={`${o.gameSlug}-${o.packageId}`} href={`/game/${g.slug}`} className="soft-card flex items-center gap-4 rounded-[1.6rem] p-3">
+                <Link key={o.id} href={`/game/${g.slug}`} className="soft-card flex items-center gap-4 rounded-[1.6rem] p-3">
                   <img src={img(g.image)} alt="" className="h-24 w-20 rounded-2xl object-cover" />
-                  <div><p className="font-bold text-[hsl(var(--wine))]">{l(o.title)}</p><p className="text-sm"><bdi>{g.name}</bdi> · {amountLabel(g, p, lang)}</p><p className="text-xs text-muted-foreground">{l(o.detail)}</p></div>
+                  <div><p className="font-bold text-[hsl(var(--wine))]">{l(o.title)}</p><p className="text-sm"><bdi>{g.name}</bdi> · {amountLabel(g, p, lang)}</p><p className="text-xs text-muted-foreground">{l(o.detail)}</p><p className="mt-1 text-sm font-bold text-[hsl(var(--wine))]" data-testid={`text-offer-price-${o.id}`}><bdi>{priceLabel(o.salePriceDzd, lang)}</bdi>{o.regularPriceDzd !== null && <s className="ms-2 text-xs font-normal text-muted-foreground"><bdi>{priceLabel(o.regularPriceDzd, lang)}</bdi></s>}</p></div>
                 </Link>
               );
             })}

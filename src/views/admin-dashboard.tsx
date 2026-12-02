@@ -1,97 +1,92 @@
-import { z } from "zod";
+import { Clock, ShoppingBag, TrendingUp, Wallet, Star } from "lucide-react";
 import { Link } from "@/lib/router-compat";
-import { useClerk, useUser } from "@/lib/auth";
-import { useGetAdminOrderSummary } from "@/lib/api-client";
 import AdminOrderNotifications from "@/components/admin-order-notifications";
-import AdminOrderEmailSettings from "@/components/admin-order-email-settings";
-import AdminOrderPaymentSettings from "@/components/admin-order-payment-settings";
-import { useI18n } from "@/lib/i18n";
-import { usePageMeta } from "@/lib/format";
+import { AdminShell } from "@/components/admin/admin-shell";
+import { useAdminOverview } from "@/lib/admin-client";
+import { formatDZD, usePageMeta } from "@/lib/format";
 
-const adminFailure = z.object({ status: z.number().default(0), data: z.object({ error: z.string() }).optional() });
-function adminErrorStatus(error: Error | null): number {
-  const parsed = adminFailure.safeParse(error);
-  return parsed.success ? parsed.data.status : 0;
-}
-function adminErrorCode(error: Error | null): string {
-  const parsed = adminFailure.safeParse(error);
-  return parsed.success ? parsed.data.data?.error ?? "" : "";
-}
+const STATUS_LABEL: Record<string, string> = { pending: "Pending", accepted: "Accepted", rejected: "Rejected", processing: "Processing", completed: "Completed" };
+const when = (iso: string): string => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 
-
-export default function AdminDashboardPage(): React.JSX.Element  {
-  const { t } = useI18n();
-  const { isLoaded, user } = useUser();
-  const { signOut } = useClerk();
-  const query = useGetAdminOrderSummary({
-    query: { enabled: isLoaded && Boolean(user) },
-    request: { cache: "no-store" },
-  });
-  usePageMeta(t.meta.adminTitle, t.meta.adminDesc, t.meta.suffix);
-
-  if (!isLoaded || (user && query.isLoading)) {
-    return <p className="mx-auto max-w-5xl px-5 py-16 text-center text-sm text-muted-foreground">{t.orders.loading}</p>;
+function Overview(): React.JSX.Element {
+  const query = useAdminOverview();
+  if (query.isLoading) {
+    return <p className="py-10 text-center text-sm text-muted-foreground">Loading statistics…</p>;
   }
-
-  if (!user) {
-    return (
-      <div className="mx-auto max-w-3xl px-5 py-12">
-        <section className="soft-card rounded-[1.8rem] p-7 text-center sm:p-10">
-          <p className="eyebrow">{t.orders.dashboardEyebrow}</p>
-          <h1 className="mt-2 text-4xl text-[hsl(var(--wine))]">{t.orders.dashboardTitle}</h1>
-          <p className="mt-3 text-sm text-muted-foreground">{t.orders.signInRequired}</p>
-          <Link href="/sign-in?next=%2Fadmin" className="btn-rose mt-6 inline-flex rounded-full px-6 py-3 text-sm font-bold">
-            {t.orders.signIn}
+  if (query.data === undefined) {
+    return <p role="alert" className="soft-card rounded-3xl p-7 text-center text-sm">Statistics could not load. <button type="button" className="underline" onClick={() => void query.refetch()}>Try again</button></p>;
+  }
+  const d = query.data;
+  const cards = [
+    { label: "Total orders", value: String(d.totalOrders), Icon: ShoppingBag, href: "/admin/orders", id: "total" },
+    { label: "Pending orders", value: String(d.byStatus.pending), Icon: Clock, href: "/admin/orders", id: "pending" },
+    { label: "Completed sales", value: formatDZD(d.completedSalesDzd, "en"), Icon: TrendingUp, href: "/admin/orders", id: "sales" },
+    { label: "Open order value", value: formatDZD(d.openValueDzd, "en"), Icon: Wallet, href: "/admin/orders", id: "open" },
+    { label: "Orders in last 7 days", value: String(d.ordersLast7Days), Icon: ShoppingBag, href: "/admin/orders", id: "week" },
+    { label: "Reviews awaiting approval", value: String(d.pendingReviews), Icon: Star, href: "/admin/reviews", id: "reviews" },
+  ];
+  return (
+    <>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {cards.map(({ label, value, Icon, href, id }) => (
+          <Link key={id} href={href} className="soft-card rounded-3xl p-5 transition hover:-translate-y-0.5" data-testid={`stat-${id}`}>
+            <span className="flex items-center gap-2 text-sm font-semibold text-muted-foreground"><Icon className="h-4 w-4 text-[hsl(var(--rose))]" />{label}</span>
+            <span className="mt-2 block text-3xl font-bold text-[hsl(var(--wine))]">{value}</span>
           </Link>
+        ))}
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">Sales use the priced part of each order. Items with “price on request” are not counted.</p>
+
+      <section className="soft-card mt-6 rounded-3xl p-5">
+        <h2 className="text-xl">Orders by status</h2>
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {Object.entries(d.byStatus).map(([status, n]) => (
+            <div key={status} className="rounded-2xl bg-secondary/60 p-3 text-center">
+              <p className="text-xs font-semibold text-muted-foreground">{STATUS_LABEL[status] ?? status}</p>
+              <p className="mt-1 text-2xl font-bold text-[hsl(var(--wine))]">{n}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+        <section className="soft-card rounded-3xl p-5">
+          <h2 className="text-xl">Recent activity</h2>
+          {d.activity.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No order activity yet.</p> : (
+            <ul className="mt-3 divide-y divide-border text-sm">
+              {d.activity.map((a) => (
+                <li key={`${a.reference}-${a.at}-${a.status}`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 py-2.5">
+                  <span className="min-w-0"><span className="block truncate font-semibold">{a.reference}</span><span className="block truncate text-xs text-muted-foreground">{a.customer}</span></span>
+                  <span className="text-end"><span className="block text-xs font-bold text-[hsl(var(--wine))]">{STATUS_LABEL[a.status] ?? a.status}</span><span className="block text-xs text-muted-foreground">{when(a.at)}</span></span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className="soft-card rounded-3xl p-5">
+          <h2 className="text-xl">Latest reviews</h2>
+          {d.recentReviews.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No reviews yet.</p> : (
+            <ul className="mt-3 divide-y divide-border text-sm">
+              {d.recentReviews.map((r) => (
+                <li key={r.at} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 py-2.5">
+                  <span className="min-w-0 truncate">{"★".repeat(r.rating)} <span className="text-muted-foreground">{r.name ?? "Anonymous"}</span></span>
+                  <span className="text-xs text-muted-foreground">{r.status} · {when(r.at)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
-    );
-  }
+      <AdminOrderNotifications />
+    </>
+  );
+}
 
-  const forbidden = adminErrorStatus(query.error) === 403;
-  const configured = adminErrorCode(query.error) === "admin_not_configured";
-
+export default function AdminDashboardPage(): React.JSX.Element {
+  usePageMeta("Admin overview", "CELESTIA administrator dashboard.", "CELESTIA");
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10 sm:py-14">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="eyebrow">{t.orders.dashboardEyebrow}</p>
-          <h1 className="mt-2 text-4xl text-[hsl(var(--wine))] sm:text-5xl">{t.orders.dashboardTitle}</h1>
-          <p className="mt-3 text-sm text-muted-foreground">{t.orders.dashboardSubtitle}</p>
-        </div>
-        <button type="button" onClick={() => void signOut({ redirectUrl: "/" })}
-          className="btn-outline self-start rounded-full px-5 py-2.5 text-sm font-bold sm:self-auto">
-          {t.orders.signOut}
-        </button>
-      </header>
-
-      {query.error ? (
-        <div role="alert" className="soft-card mt-8 rounded-3xl p-7 text-center text-sm text-[hsl(var(--wine))]">
-          {forbidden ? t.orders.forbidden : configured ? t.reviews.adminNotConfigured : t.orders.loadError}
-          <button type="button" onClick={() => void query.refetch()}
-            className="btn-outline mt-4 block rounded-full px-5 py-2 text-sm font-bold sm:mx-auto">
-            {t.error.retry}
-          </button>
-        </div>
-      ) : (
-        <>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            <Link href="/admin/orders" className="soft-card rounded-3xl p-6 transition hover:-translate-y-0.5 hover:shadow-lg">
-              <p className="text-sm font-semibold text-muted-foreground">{t.orders.ordersLink}</p>
-              <p className="mt-2 text-3xl font-bold text-[hsl(var(--wine))]" data-testid="admin-total-orders">
-                {t.orders.totalOrders(query.data?.totalOrders ?? 0)}
-              </p>
-            </Link>
-            <Link href="/admin/reviews" className="soft-card flex items-center justify-between gap-4 rounded-3xl p-6 transition hover:-translate-y-0.5 hover:shadow-lg">
-              <span className="text-lg font-bold text-[hsl(var(--wine))]">{t.orders.reviewsLink}</span>
-              <span aria-hidden="true" className="text-2xl text-[hsl(var(--rose))]">→</span>
-            </Link>
-          </div>
-          <AdminOrderNotifications />
-          <AdminOrderEmailSettings />
-          <AdminOrderPaymentSettings />
-        </>
-      )}
-    </div>
+    <AdminShell title="Overview" subtitle="Orders, sales and recent activity across CELESTIA." next="/admin">
+      <Overview />
+    </AdminShell>
   );
 }
