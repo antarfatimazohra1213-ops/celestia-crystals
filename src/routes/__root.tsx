@@ -1,7 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-  Link,
   createRootRouteWithContext,
   useRouter,
   HeadContent,
@@ -11,28 +10,19 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { Toaster } from "@/components/ui/toaster";
+import { ErrorBoundary, type ErrorFallbackProps } from "@/components/error-boundary";
+import { Layout } from "@/components/shop/layout";
+import { CartProvider } from "@/lib/cart";
+import { I18nProvider, useI18n } from "@/lib/i18n";
+import { AdminSessionGuard, AuthProvider } from "@/lib/auth";
+import { useLocation } from "@/lib/router-compat";
+import NotFound from "@/views/not-found";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
-function NotFoundComponent() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
-        </p>
-        <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
+function NotFoundComponent(): ReactNode {
+  return <NotFound />;
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
@@ -81,21 +71,24 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { name: "theme-color", content: "#fbf3ee" },
+      { title: "Celestia Store — Gaming top-ups in Algeria" },
+      { name: "description", content: "Celestia Store is an independent Algerian store for game top-up requests." },
+      { property: "og:site_name", content: "Celestia Store" },
+      { property: "og:title", content: "Celestia Store" },
+      { property: "og:description", content: "Shop mobile game top-ups in Algeria with Celestia Store." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: "/images/celestia-logo.png", type: "image/png" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: appCss,
+        href: "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,500&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=Reem+Kufi:wght@500;600;700&family=Tajawal:wght@400;500;700;800&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
   shellComponent: RootShell,
@@ -118,13 +111,43 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-function RootComponent() {
+function LocalizedFallback({ resetError }: ErrorFallbackProps): ReactNode {
+  const { t } = useI18n();
+  return (
+    <div className="mx-auto max-w-md px-5 py-24 text-center" role="alert">
+      <h1 className="text-3xl">{t.error.title}</h1>
+      <p className="mt-2 text-muted-foreground">{t.error.body}</p>
+      <button type="button" onClick={resetError} className="btn-rose mt-6 rounded-full px-6 py-3 font-bold" data-testid="button-error-retry">{t.error.retry}</button>
+    </div>
+  );
+}
+
+function RoutedErrorBoundary({ children }: { children: ReactNode }): ReactNode {
+  const [location] = useLocation();
+  return <ErrorBoundary resetKey={location} FallbackComponent={LocalizedFallback}>{children}</ErrorBoundary>;
+}
+
+function RootComponent(): ReactNode {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <I18nProvider>
+        <TooltipProvider>
+          <CartProvider>
+            <AuthProvider>
+              <AdminSessionGuard />
+              <Layout>
+                <RoutedErrorBoundary>
+                  {/* Required: nested routes render here. */}
+                  <Outlet />
+                </RoutedErrorBoundary>
+              </Layout>
+            </AuthProvider>
+          </CartProvider>
+          <Toaster />
+        </TooltipProvider>
+      </I18nProvider>
     </QueryClientProvider>
   );
 }

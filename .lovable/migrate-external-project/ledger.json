@@ -1,0 +1,16 @@
+[
+ {"capability":"code","source":"artifacts/rosea (React+wouter storefront)","outcome":"migrate","status":"in_progress","next_action":"Port pages to TanStack routes"},
+ {"capability":"schema","source":"lib/db drizzle (orders, proofs, events, notifications, payment settings, reviews, push)","outcome":"migrate","status":"in_progress","next_action":"Recreate in Lovable Cloud"},
+ {"capability":"schema_inactive","source":"wallet_* and promotional_banner_* tables (no UI/routes in source)","outcome":"migrate_on_import","status":"pending","next_action":"Recreate when record exports arrive"},
+ {"capability":"records","source":"Replit PostgreSQL","outcome":"migrate","status":"pending","next_action":"Request CSV exports after preview"},
+ {"capability":"auth_identities","source":"Clerk (admin-only sign-in)","outcome":"migrate","status":"in_progress","next_action":"Replace with Lovable Cloud auth; admins re-register with same email"},
+ {"capability":"authorization","source":"STORE_ADMIN_EMAILS verified-email allowlist","outcome":"migrate","status":"in_progress","next_action":"user_roles + has_role, granted on verified email"},
+ {"capability":"file_bytes","source":"Replit Object Storage (payment receipts)","outcome":"migrate","status":"pending","next_action":"Private bucket for new receipts; old receipt files need object export"},
+ {"capability":"email_provider","source":"Resend via Replit connector","outcome":"preserve","status":"in_progress","next_action":"Port; needs RESEND_API_KEY + RESEND_FROM_EMAIL"},
+ {"capability":"web_push","source":"web-push VAPID admin notifications","outcome":"preserve","status":"in_progress","next_action":"Port"},
+ {"capability":"public_endpoints","source":"/api/* express routes","outcome":"preserve","status":"in_progress","next_action":"Server routes at same paths"},
+ {"capability":"secrets","source":"SESSION_SECRET, CLERK_*, RESEND_*","outcome":"migrate","status":"in_progress","next_action":"Generate SESSION_SECRET; Clerk keys not needed"},
+ {"capability":"schedules","source":"none found","outcome":"none","status":"verified","next_action":""},
+ {"capability":"cutover","source":"Replit deployment","outcome":"pending","status":"pending","next_action":"Publish and switch domain"},
+ {"capability":"verification","source":"","outcome":"pending","status":"pending","next_action":"Browser checks"}
+]

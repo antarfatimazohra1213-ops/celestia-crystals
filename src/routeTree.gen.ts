@@ -10,33 +10,689 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AccountRouteImport } from './routes/account'
+import { Route as CartRouteImport } from './routes/cart'
+import { Route as CategoriesRouteImport } from './routes/categories'
+import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as GamesRouteImport } from './routes/games'
+import { Route as OffersRouteImport } from './routes/offers'
+import { Route as OrderTrackingRouteImport } from './routes/order-tracking'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ReviewsRouteImport } from './routes/reviews'
+import { Route as ShopRouteImport } from './routes/shop'
+import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as SignUpRouteImport } from './routes/sign-up'
+import { Route as WalletRouteImport } from './routes/wallet'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
+import { Route as AdminReviewsRouteImport } from './routes/admin.reviews'
+import { Route as AdminWalletRouteImport } from './routes/admin.wallet'
+import { Route as ApiHealthzRouteImport } from './routes/api/healthz'
+import { Route as ApiOrderPaymentMethodsRouteImport } from './routes/api/order-payment-methods'
+import { Route as GameSlugRouteImport } from './routes/game.$slug'
+import { Route as OrderStatusReferenceRouteImport } from './routes/order-status.$reference'
+import { Route as ProductSlugRouteImport } from './routes/product.$slug'
+import { Route as ApiAdminAccessRouteImport } from './routes/api/admin/access'
+import { Route as ApiAdminOrderEmailSettingsRouteImport } from './routes/api/admin/order-email-settings'
+import { Route as ApiOrdersIndexRouteImport } from './routes/api/orders/index'
+import { Route as ApiReviewsIndexRouteImport } from './routes/api/reviews/index'
+import { Route as ApiAdminOrderNotificationsIndexRouteImport } from './routes/api/admin/order-notifications/index'
+import { Route as ApiAdminOrderPaymentMethodsIndexRouteImport } from './routes/api/admin/order-payment-methods/index'
+import { Route as ApiAdminOrderPaymentMethodsMethodRouteImport } from './routes/api/admin/order-payment-methods/$method'
+import { Route as ApiAdminOrdersIndexRouteImport } from './routes/api/admin/orders/index'
+import { Route as ApiAdminOrdersSummaryRouteImport } from './routes/api/admin/orders/summary'
+import { Route as ApiAdminPushNotificationsIndexRouteImport } from './routes/api/admin/push-notifications/index'
+import { Route as ApiAdminPushNotificationsSubscriptionStatusRouteImport } from './routes/api/admin/push-notifications/subscription-status'
+import { Route as ApiAdminPushNotificationsSubscriptionsRouteImport } from './routes/api/admin/push-notifications/subscriptions'
+import { Route as ApiAdminPushNotificationsTestRouteImport } from './routes/api/admin/push-notifications/test'
+import { Route as ApiAdminReviewsIndexRouteImport } from './routes/api/admin/reviews/index'
+import { Route as ApiOrdersReferenceStatusRouteImport } from './routes/api/orders/$reference/status'
+import { Route as ApiAdminOrderNotificationsIdReadRouteImport } from './routes/api/admin/order-notifications/$id/read'
+import { Route as ApiAdminOrdersIdIndexRouteImport } from './routes/api/admin/orders/$id/index'
+import { Route as ApiAdminOrdersIdPaymentProofRouteImport } from './routes/api/admin/orders/$id/payment-proof'
+import { Route as ApiAdminReviewsIdIndexRouteImport } from './routes/api/admin/reviews/$id/index'
+import { Route as ApiAdminReviewsIdApproveRouteImport } from './routes/api/admin/reviews/$id/approve'
+import { Route as ApiAdminReviewsIdRejectRouteImport } from './routes/api/admin/reviews/$id/reject'
+import { Route as ApiOrdersReferencePaymentProofCompleteRouteImport } from './routes/api/orders/$reference/payment-proof/complete'
+import { Route as ApiOrdersReferencePaymentProofUploadUrlRouteImport } from './routes/api/orders/$reference/payment-proof/upload-url'
+import { Route as ApiAdminOrdersIdEmailRetryRouteImport } from './routes/api/admin/orders/$id/email/retry'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CartRoute = CartRouteImport.update({
+  id: '/cart',
+  path: '/cart',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CategoriesRoute = CategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GamesRoute = GamesRouteImport.update({
+  id: '/games',
+  path: '/games',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OffersRoute = OffersRouteImport.update({
+  id: '/offers',
+  path: '/offers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrderTrackingRoute = OrderTrackingRouteImport.update({
+  id: '/order-tracking',
+  path: '/order-tracking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewsRoute = ReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignInRoute = SignInRouteImport.update({
+  id: '/sign-in',
+  path: '/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignUpRoute = SignUpRouteImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WalletRoute = WalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/admin/',
+  path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminOrdersRoute = AdminOrdersRouteImport.update({
+  id: '/admin/orders',
+  path: '/admin/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminReviewsRoute = AdminReviewsRouteImport.update({
+  id: '/admin/reviews',
+  path: '/admin/reviews',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminWalletRoute = AdminWalletRouteImport.update({
+  id: '/admin/wallet',
+  path: '/admin/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHealthzRoute = ApiHealthzRouteImport.update({
+  id: '/api/healthz',
+  path: '/api/healthz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOrderPaymentMethodsRoute = ApiOrderPaymentMethodsRouteImport.update({
+  id: '/api/order-payment-methods',
+  path: '/api/order-payment-methods',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GameSlugRoute = GameSlugRouteImport.update({
+  id: '/game/$slug',
+  path: '/game/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrderStatusReferenceRoute = OrderStatusReferenceRouteImport.update({
+  id: '/order-status/$reference',
+  path: '/order-status/$reference',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProductSlugRoute = ProductSlugRouteImport.update({
+  id: '/product/$slug',
+  path: '/product/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminAccessRoute = ApiAdminAccessRouteImport.update({
+  id: '/api/admin/access',
+  path: '/api/admin/access',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminOrderEmailSettingsRoute =
+  ApiAdminOrderEmailSettingsRouteImport.update({
+    id: '/api/admin/order-email-settings',
+    path: '/api/admin/order-email-settings',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiOrdersIndexRoute = ApiOrdersIndexRouteImport.update({
+  id: '/api/orders/',
+  path: '/api/orders/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiReviewsIndexRoute = ApiReviewsIndexRouteImport.update({
+  id: '/api/reviews/',
+  path: '/api/reviews/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminOrderNotificationsIndexRoute =
+  ApiAdminOrderNotificationsIndexRouteImport.update({
+    id: '/api/admin/order-notifications/',
+    path: '/api/admin/order-notifications/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminOrderPaymentMethodsIndexRoute =
+  ApiAdminOrderPaymentMethodsIndexRouteImport.update({
+    id: '/api/admin/order-payment-methods/',
+    path: '/api/admin/order-payment-methods/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminOrderPaymentMethodsMethodRoute =
+  ApiAdminOrderPaymentMethodsMethodRouteImport.update({
+    id: '/api/admin/order-payment-methods/$method',
+    path: '/api/admin/order-payment-methods/$method',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminOrdersIndexRoute = ApiAdminOrdersIndexRouteImport.update({
+  id: '/api/admin/orders/',
+  path: '/api/admin/orders/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminOrdersSummaryRoute = ApiAdminOrdersSummaryRouteImport.update({
+  id: '/api/admin/orders/summary',
+  path: '/api/admin/orders/summary',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminPushNotificationsIndexRoute =
+  ApiAdminPushNotificationsIndexRouteImport.update({
+    id: '/api/admin/push-notifications/',
+    path: '/api/admin/push-notifications/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminPushNotificationsSubscriptionStatusRoute =
+  ApiAdminPushNotificationsSubscriptionStatusRouteImport.update({
+    id: '/api/admin/push-notifications/subscription-status',
+    path: '/api/admin/push-notifications/subscription-status',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminPushNotificationsSubscriptionsRoute =
+  ApiAdminPushNotificationsSubscriptionsRouteImport.update({
+    id: '/api/admin/push-notifications/subscriptions',
+    path: '/api/admin/push-notifications/subscriptions',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminPushNotificationsTestRoute =
+  ApiAdminPushNotificationsTestRouteImport.update({
+    id: '/api/admin/push-notifications/test',
+    path: '/api/admin/push-notifications/test',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminReviewsIndexRoute = ApiAdminReviewsIndexRouteImport.update({
+  id: '/api/admin/reviews/',
+  path: '/api/admin/reviews/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOrdersReferenceStatusRoute =
+  ApiOrdersReferenceStatusRouteImport.update({
+    id: '/api/orders/$reference/status',
+    path: '/api/orders/$reference/status',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminOrderNotificationsIdReadRoute =
+  ApiAdminOrderNotificationsIdReadRouteImport.update({
+    id: '/api/admin/order-notifications/$id/read',
+    path: '/api/admin/order-notifications/$id/read',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminOrdersIdIndexRoute = ApiAdminOrdersIdIndexRouteImport.update({
+  id: '/api/admin/orders/$id/',
+  path: '/api/admin/orders/$id/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminOrdersIdPaymentProofRoute =
+  ApiAdminOrdersIdPaymentProofRouteImport.update({
+    id: '/api/admin/orders/$id/payment-proof',
+    path: '/api/admin/orders/$id/payment-proof',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminReviewsIdIndexRoute = ApiAdminReviewsIdIndexRouteImport.update({
+  id: '/api/admin/reviews/$id/',
+  path: '/api/admin/reviews/$id/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminReviewsIdApproveRoute =
+  ApiAdminReviewsIdApproveRouteImport.update({
+    id: '/api/admin/reviews/$id/approve',
+    path: '/api/admin/reviews/$id/approve',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminReviewsIdRejectRoute = ApiAdminReviewsIdRejectRouteImport.update({
+  id: '/api/admin/reviews/$id/reject',
+  path: '/api/admin/reviews/$id/reject',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiOrdersReferencePaymentProofCompleteRoute =
+  ApiOrdersReferencePaymentProofCompleteRouteImport.update({
+    id: '/api/orders/$reference/payment-proof/complete',
+    path: '/api/orders/$reference/payment-proof/complete',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiOrdersReferencePaymentProofUploadUrlRoute =
+  ApiOrdersReferencePaymentProofUploadUrlRouteImport.update({
+    id: '/api/orders/$reference/payment-proof/upload-url',
+    path: '/api/orders/$reference/payment-proof/upload-url',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAdminOrdersIdEmailRetryRoute =
+  ApiAdminOrdersIdEmailRetryRouteImport.update({
+    id: '/api/admin/orders/$id/email/retry',
+    path: '/api/admin/orders/$id/email/retry',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/cart': typeof CartRoute
+  '/categories': typeof CategoriesRoute
+  '/checkout': typeof CheckoutRoute
+  '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/games': typeof GamesRoute
+  '/offers': typeof OffersRoute
+  '/order-tracking': typeof OrderTrackingRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/reviews': typeof ReviewsRoute
+  '/shop': typeof ShopRoute
+  '/sign-in': typeof SignInRoute
+  '/sign-up': typeof SignUpRoute
+  '/wallet': typeof WalletRoute
+  '/admin/orders': typeof AdminOrdersRoute
+  '/admin/reviews': typeof AdminReviewsRoute
+  '/admin/wallet': typeof AdminWalletRoute
+  '/api/healthz': typeof ApiHealthzRoute
+  '/api/order-payment-methods': typeof ApiOrderPaymentMethodsRoute
+  '/game/$slug': typeof GameSlugRoute
+  '/order-status/$reference': typeof OrderStatusReferenceRoute
+  '/product/$slug': typeof ProductSlugRoute
+  '/admin/': typeof AdminIndexRoute
+  '/api/admin/access': typeof ApiAdminAccessRoute
+  '/api/admin/order-email-settings': typeof ApiAdminOrderEmailSettingsRoute
+  '/api/orders/': typeof ApiOrdersIndexRoute
+  '/api/reviews/': typeof ApiReviewsIndexRoute
+  '/api/admin/order-payment-methods/$method': typeof ApiAdminOrderPaymentMethodsMethodRoute
+  '/api/admin/orders/summary': typeof ApiAdminOrdersSummaryRoute
+  '/api/admin/push-notifications/subscription-status': typeof ApiAdminPushNotificationsSubscriptionStatusRoute
+  '/api/admin/push-notifications/subscriptions': typeof ApiAdminPushNotificationsSubscriptionsRoute
+  '/api/admin/push-notifications/test': typeof ApiAdminPushNotificationsTestRoute
+  '/api/orders/$reference/status': typeof ApiOrdersReferenceStatusRoute
+  '/api/admin/order-notifications/': typeof ApiAdminOrderNotificationsIndexRoute
+  '/api/admin/order-payment-methods/': typeof ApiAdminOrderPaymentMethodsIndexRoute
+  '/api/admin/orders/': typeof ApiAdminOrdersIndexRoute
+  '/api/admin/push-notifications/': typeof ApiAdminPushNotificationsIndexRoute
+  '/api/admin/reviews/': typeof ApiAdminReviewsIndexRoute
+  '/api/admin/order-notifications/$id/read': typeof ApiAdminOrderNotificationsIdReadRoute
+  '/api/admin/orders/$id/payment-proof': typeof ApiAdminOrdersIdPaymentProofRoute
+  '/api/admin/reviews/$id/approve': typeof ApiAdminReviewsIdApproveRoute
+  '/api/admin/reviews/$id/reject': typeof ApiAdminReviewsIdRejectRoute
+  '/api/orders/$reference/payment-proof/complete': typeof ApiOrdersReferencePaymentProofCompleteRoute
+  '/api/orders/$reference/payment-proof/upload-url': typeof ApiOrdersReferencePaymentProofUploadUrlRoute
+  '/api/admin/orders/$id/': typeof ApiAdminOrdersIdIndexRoute
+  '/api/admin/reviews/$id/': typeof ApiAdminReviewsIdIndexRoute
+  '/api/admin/orders/$id/email/retry': typeof ApiAdminOrdersIdEmailRetryRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/cart': typeof CartRoute
+  '/categories': typeof CategoriesRoute
+  '/checkout': typeof CheckoutRoute
+  '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/games': typeof GamesRoute
+  '/offers': typeof OffersRoute
+  '/order-tracking': typeof OrderTrackingRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/reviews': typeof ReviewsRoute
+  '/shop': typeof ShopRoute
+  '/sign-in': typeof SignInRoute
+  '/sign-up': typeof SignUpRoute
+  '/wallet': typeof WalletRoute
+  '/admin/orders': typeof AdminOrdersRoute
+  '/admin/reviews': typeof AdminReviewsRoute
+  '/admin/wallet': typeof AdminWalletRoute
+  '/api/healthz': typeof ApiHealthzRoute
+  '/api/order-payment-methods': typeof ApiOrderPaymentMethodsRoute
+  '/game/$slug': typeof GameSlugRoute
+  '/order-status/$reference': typeof OrderStatusReferenceRoute
+  '/product/$slug': typeof ProductSlugRoute
+  '/admin': typeof AdminIndexRoute
+  '/api/admin/access': typeof ApiAdminAccessRoute
+  '/api/admin/order-email-settings': typeof ApiAdminOrderEmailSettingsRoute
+  '/api/orders': typeof ApiOrdersIndexRoute
+  '/api/reviews': typeof ApiReviewsIndexRoute
+  '/api/admin/order-payment-methods/$method': typeof ApiAdminOrderPaymentMethodsMethodRoute
+  '/api/admin/orders/summary': typeof ApiAdminOrdersSummaryRoute
+  '/api/admin/push-notifications/subscription-status': typeof ApiAdminPushNotificationsSubscriptionStatusRoute
+  '/api/admin/push-notifications/subscriptions': typeof ApiAdminPushNotificationsSubscriptionsRoute
+  '/api/admin/push-notifications/test': typeof ApiAdminPushNotificationsTestRoute
+  '/api/orders/$reference/status': typeof ApiOrdersReferenceStatusRoute
+  '/api/admin/order-notifications': typeof ApiAdminOrderNotificationsIndexRoute
+  '/api/admin/order-payment-methods': typeof ApiAdminOrderPaymentMethodsIndexRoute
+  '/api/admin/orders': typeof ApiAdminOrdersIndexRoute
+  '/api/admin/push-notifications': typeof ApiAdminPushNotificationsIndexRoute
+  '/api/admin/reviews': typeof ApiAdminReviewsIndexRoute
+  '/api/admin/order-notifications/$id/read': typeof ApiAdminOrderNotificationsIdReadRoute
+  '/api/admin/orders/$id/payment-proof': typeof ApiAdminOrdersIdPaymentProofRoute
+  '/api/admin/reviews/$id/approve': typeof ApiAdminReviewsIdApproveRoute
+  '/api/admin/reviews/$id/reject': typeof ApiAdminReviewsIdRejectRoute
+  '/api/orders/$reference/payment-proof/complete': typeof ApiOrdersReferencePaymentProofCompleteRoute
+  '/api/orders/$reference/payment-proof/upload-url': typeof ApiOrdersReferencePaymentProofUploadUrlRoute
+  '/api/admin/orders/$id': typeof ApiAdminOrdersIdIndexRoute
+  '/api/admin/reviews/$id': typeof ApiAdminReviewsIdIndexRoute
+  '/api/admin/orders/$id/email/retry': typeof ApiAdminOrdersIdEmailRetryRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/account': typeof AccountRoute
+  '/cart': typeof CartRoute
+  '/categories': typeof CategoriesRoute
+  '/checkout': typeof CheckoutRoute
+  '/contact': typeof ContactRoute
+  '/faq': typeof FaqRoute
+  '/forgot-password': typeof ForgotPasswordRoute
+  '/games': typeof GamesRoute
+  '/offers': typeof OffersRoute
+  '/order-tracking': typeof OrderTrackingRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/reviews': typeof ReviewsRoute
+  '/shop': typeof ShopRoute
+  '/sign-in': typeof SignInRoute
+  '/sign-up': typeof SignUpRoute
+  '/wallet': typeof WalletRoute
+  '/admin/orders': typeof AdminOrdersRoute
+  '/admin/reviews': typeof AdminReviewsRoute
+  '/admin/wallet': typeof AdminWalletRoute
+  '/api/healthz': typeof ApiHealthzRoute
+  '/api/order-payment-methods': typeof ApiOrderPaymentMethodsRoute
+  '/game/$slug': typeof GameSlugRoute
+  '/order-status/$reference': typeof OrderStatusReferenceRoute
+  '/product/$slug': typeof ProductSlugRoute
+  '/admin/': typeof AdminIndexRoute
+  '/api/admin/access': typeof ApiAdminAccessRoute
+  '/api/admin/order-email-settings': typeof ApiAdminOrderEmailSettingsRoute
+  '/api/orders/': typeof ApiOrdersIndexRoute
+  '/api/reviews/': typeof ApiReviewsIndexRoute
+  '/api/admin/order-payment-methods/$method': typeof ApiAdminOrderPaymentMethodsMethodRoute
+  '/api/admin/orders/summary': typeof ApiAdminOrdersSummaryRoute
+  '/api/admin/push-notifications/subscription-status': typeof ApiAdminPushNotificationsSubscriptionStatusRoute
+  '/api/admin/push-notifications/subscriptions': typeof ApiAdminPushNotificationsSubscriptionsRoute
+  '/api/admin/push-notifications/test': typeof ApiAdminPushNotificationsTestRoute
+  '/api/orders/$reference/status': typeof ApiOrdersReferenceStatusRoute
+  '/api/admin/order-notifications/': typeof ApiAdminOrderNotificationsIndexRoute
+  '/api/admin/order-payment-methods/': typeof ApiAdminOrderPaymentMethodsIndexRoute
+  '/api/admin/orders/': typeof ApiAdminOrdersIndexRoute
+  '/api/admin/push-notifications/': typeof ApiAdminPushNotificationsIndexRoute
+  '/api/admin/reviews/': typeof ApiAdminReviewsIndexRoute
+  '/api/admin/order-notifications/$id/read': typeof ApiAdminOrderNotificationsIdReadRoute
+  '/api/admin/orders/$id/payment-proof': typeof ApiAdminOrdersIdPaymentProofRoute
+  '/api/admin/reviews/$id/approve': typeof ApiAdminReviewsIdApproveRoute
+  '/api/admin/reviews/$id/reject': typeof ApiAdminReviewsIdRejectRoute
+  '/api/orders/$reference/payment-proof/complete': typeof ApiOrdersReferencePaymentProofCompleteRoute
+  '/api/orders/$reference/payment-proof/upload-url': typeof ApiOrdersReferencePaymentProofUploadUrlRoute
+  '/api/admin/orders/$id/': typeof ApiAdminOrdersIdIndexRoute
+  '/api/admin/reviews/$id/': typeof ApiAdminReviewsIdIndexRoute
+  '/api/admin/orders/$id/email/retry': typeof ApiAdminOrdersIdEmailRetryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/account'
+    | '/cart'
+    | '/categories'
+    | '/checkout'
+    | '/contact'
+    | '/faq'
+    | '/forgot-password'
+    | '/games'
+    | '/offers'
+    | '/order-tracking'
+    | '/reset-password'
+    | '/reviews'
+    | '/shop'
+    | '/sign-in'
+    | '/sign-up'
+    | '/wallet'
+    | '/admin/orders'
+    | '/admin/reviews'
+    | '/admin/wallet'
+    | '/api/healthz'
+    | '/api/order-payment-methods'
+    | '/game/$slug'
+    | '/order-status/$reference'
+    | '/product/$slug'
+    | '/admin/'
+    | '/api/admin/access'
+    | '/api/admin/order-email-settings'
+    | '/api/orders/'
+    | '/api/reviews/'
+    | '/api/admin/order-payment-methods/$method'
+    | '/api/admin/orders/summary'
+    | '/api/admin/push-notifications/subscription-status'
+    | '/api/admin/push-notifications/subscriptions'
+    | '/api/admin/push-notifications/test'
+    | '/api/orders/$reference/status'
+    | '/api/admin/order-notifications/'
+    | '/api/admin/order-payment-methods/'
+    | '/api/admin/orders/'
+    | '/api/admin/push-notifications/'
+    | '/api/admin/reviews/'
+    | '/api/admin/order-notifications/$id/read'
+    | '/api/admin/orders/$id/payment-proof'
+    | '/api/admin/reviews/$id/approve'
+    | '/api/admin/reviews/$id/reject'
+    | '/api/orders/$reference/payment-proof/complete'
+    | '/api/orders/$reference/payment-proof/upload-url'
+    | '/api/admin/orders/$id/'
+    | '/api/admin/reviews/$id/'
+    | '/api/admin/orders/$id/email/retry'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/account'
+    | '/cart'
+    | '/categories'
+    | '/checkout'
+    | '/contact'
+    | '/faq'
+    | '/forgot-password'
+    | '/games'
+    | '/offers'
+    | '/order-tracking'
+    | '/reset-password'
+    | '/reviews'
+    | '/shop'
+    | '/sign-in'
+    | '/sign-up'
+    | '/wallet'
+    | '/admin/orders'
+    | '/admin/reviews'
+    | '/admin/wallet'
+    | '/api/healthz'
+    | '/api/order-payment-methods'
+    | '/game/$slug'
+    | '/order-status/$reference'
+    | '/product/$slug'
+    | '/admin'
+    | '/api/admin/access'
+    | '/api/admin/order-email-settings'
+    | '/api/orders'
+    | '/api/reviews'
+    | '/api/admin/order-payment-methods/$method'
+    | '/api/admin/orders/summary'
+    | '/api/admin/push-notifications/subscription-status'
+    | '/api/admin/push-notifications/subscriptions'
+    | '/api/admin/push-notifications/test'
+    | '/api/orders/$reference/status'
+    | '/api/admin/order-notifications'
+    | '/api/admin/order-payment-methods'
+    | '/api/admin/orders'
+    | '/api/admin/push-notifications'
+    | '/api/admin/reviews'
+    | '/api/admin/order-notifications/$id/read'
+    | '/api/admin/orders/$id/payment-proof'
+    | '/api/admin/reviews/$id/approve'
+    | '/api/admin/reviews/$id/reject'
+    | '/api/orders/$reference/payment-proof/complete'
+    | '/api/orders/$reference/payment-proof/upload-url'
+    | '/api/admin/orders/$id'
+    | '/api/admin/reviews/$id'
+    | '/api/admin/orders/$id/email/retry'
+  id:
+    | '__root__'
+    | '/'
+    | '/account'
+    | '/cart'
+    | '/categories'
+    | '/checkout'
+    | '/contact'
+    | '/faq'
+    | '/forgot-password'
+    | '/games'
+    | '/offers'
+    | '/order-tracking'
+    | '/reset-password'
+    | '/reviews'
+    | '/shop'
+    | '/sign-in'
+    | '/sign-up'
+    | '/wallet'
+    | '/admin/orders'
+    | '/admin/reviews'
+    | '/admin/wallet'
+    | '/api/healthz'
+    | '/api/order-payment-methods'
+    | '/game/$slug'
+    | '/order-status/$reference'
+    | '/product/$slug'
+    | '/admin/'
+    | '/api/admin/access'
+    | '/api/admin/order-email-settings'
+    | '/api/orders/'
+    | '/api/reviews/'
+    | '/api/admin/order-payment-methods/$method'
+    | '/api/admin/orders/summary'
+    | '/api/admin/push-notifications/subscription-status'
+    | '/api/admin/push-notifications/subscriptions'
+    | '/api/admin/push-notifications/test'
+    | '/api/orders/$reference/status'
+    | '/api/admin/order-notifications/'
+    | '/api/admin/order-payment-methods/'
+    | '/api/admin/orders/'
+    | '/api/admin/push-notifications/'
+    | '/api/admin/reviews/'
+    | '/api/admin/order-notifications/$id/read'
+    | '/api/admin/orders/$id/payment-proof'
+    | '/api/admin/reviews/$id/approve'
+    | '/api/admin/reviews/$id/reject'
+    | '/api/orders/$reference/payment-proof/complete'
+    | '/api/orders/$reference/payment-proof/upload-url'
+    | '/api/admin/orders/$id/'
+    | '/api/admin/reviews/$id/'
+    | '/api/admin/orders/$id/email/retry'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AccountRoute: typeof AccountRoute
+  CartRoute: typeof CartRoute
+  CategoriesRoute: typeof CategoriesRoute
+  CheckoutRoute: typeof CheckoutRoute
+  ContactRoute: typeof ContactRoute
+  FaqRoute: typeof FaqRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
+  GamesRoute: typeof GamesRoute
+  OffersRoute: typeof OffersRoute
+  OrderTrackingRoute: typeof OrderTrackingRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  ReviewsRoute: typeof ReviewsRoute
+  ShopRoute: typeof ShopRoute
+  SignInRoute: typeof SignInRoute
+  SignUpRoute: typeof SignUpRoute
+  WalletRoute: typeof WalletRoute
+  AdminOrdersRoute: typeof AdminOrdersRoute
+  AdminReviewsRoute: typeof AdminReviewsRoute
+  AdminWalletRoute: typeof AdminWalletRoute
+  ApiHealthzRoute: typeof ApiHealthzRoute
+  ApiOrderPaymentMethodsRoute: typeof ApiOrderPaymentMethodsRoute
+  GameSlugRoute: typeof GameSlugRoute
+  OrderStatusReferenceRoute: typeof OrderStatusReferenceRoute
+  ProductSlugRoute: typeof ProductSlugRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  ApiAdminAccessRoute: typeof ApiAdminAccessRoute
+  ApiAdminOrderEmailSettingsRoute: typeof ApiAdminOrderEmailSettingsRoute
+  ApiOrdersIndexRoute: typeof ApiOrdersIndexRoute
+  ApiReviewsIndexRoute: typeof ApiReviewsIndexRoute
+  ApiAdminOrderPaymentMethodsMethodRoute: typeof ApiAdminOrderPaymentMethodsMethodRoute
+  ApiAdminOrdersSummaryRoute: typeof ApiAdminOrdersSummaryRoute
+  ApiAdminPushNotificationsSubscriptionStatusRoute: typeof ApiAdminPushNotificationsSubscriptionStatusRoute
+  ApiAdminPushNotificationsSubscriptionsRoute: typeof ApiAdminPushNotificationsSubscriptionsRoute
+  ApiAdminPushNotificationsTestRoute: typeof ApiAdminPushNotificationsTestRoute
+  ApiOrdersReferenceStatusRoute: typeof ApiOrdersReferenceStatusRoute
+  ApiAdminOrderNotificationsIndexRoute: typeof ApiAdminOrderNotificationsIndexRoute
+  ApiAdminOrderPaymentMethodsIndexRoute: typeof ApiAdminOrderPaymentMethodsIndexRoute
+  ApiAdminOrdersIndexRoute: typeof ApiAdminOrdersIndexRoute
+  ApiAdminPushNotificationsIndexRoute: typeof ApiAdminPushNotificationsIndexRoute
+  ApiAdminReviewsIndexRoute: typeof ApiAdminReviewsIndexRoute
+  ApiAdminOrderNotificationsIdReadRoute: typeof ApiAdminOrderNotificationsIdReadRoute
+  ApiAdminOrdersIdPaymentProofRoute: typeof ApiAdminOrdersIdPaymentProofRoute
+  ApiAdminReviewsIdApproveRoute: typeof ApiAdminReviewsIdApproveRoute
+  ApiAdminReviewsIdRejectRoute: typeof ApiAdminReviewsIdRejectRoute
+  ApiOrdersReferencePaymentProofCompleteRoute: typeof ApiOrdersReferencePaymentProofCompleteRoute
+  ApiOrdersReferencePaymentProofUploadUrlRoute: typeof ApiOrdersReferencePaymentProofUploadUrlRoute
+  ApiAdminOrdersIdIndexRoute: typeof ApiAdminOrdersIdIndexRoute
+  ApiAdminReviewsIdIndexRoute: typeof ApiAdminReviewsIdIndexRoute
+  ApiAdminOrdersIdEmailRetryRoute: typeof ApiAdminOrdersIdEmailRetryRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +704,408 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cart': {
+      id: '/cart'
+      path: '/cart'
+      fullPath: '/cart'
+      preLoaderRoute: typeof CartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/categories': {
+      id: '/categories'
+      path: '/categories'
+      fullPath: '/categories'
+      preLoaderRoute: typeof CategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/games': {
+      id: '/games'
+      path: '/games'
+      fullPath: '/games'
+      preLoaderRoute: typeof GamesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/offers': {
+      id: '/offers'
+      path: '/offers'
+      fullPath: '/offers'
+      preLoaderRoute: typeof OffersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/order-tracking': {
+      id: '/order-tracking'
+      path: '/order-tracking'
+      fullPath: '/order-tracking'
+      preLoaderRoute: typeof OrderTrackingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reviews': {
+      id: '/reviews'
+      path: '/reviews'
+      fullPath: '/reviews'
+      preLoaderRoute: typeof ReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-in': {
+      id: '/sign-in'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof SignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-up': {
+      id: '/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof SignUpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wallet': {
+      id: '/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/admin'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/orders': {
+      id: '/admin/orders'
+      path: '/admin/orders'
+      fullPath: '/admin/orders'
+      preLoaderRoute: typeof AdminOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/reviews': {
+      id: '/admin/reviews'
+      path: '/admin/reviews'
+      fullPath: '/admin/reviews'
+      preLoaderRoute: typeof AdminReviewsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/wallet': {
+      id: '/admin/wallet'
+      path: '/admin/wallet'
+      fullPath: '/admin/wallet'
+      preLoaderRoute: typeof AdminWalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/healthz': {
+      id: '/api/healthz'
+      path: '/api/healthz'
+      fullPath: '/api/healthz'
+      preLoaderRoute: typeof ApiHealthzRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/order-payment-methods': {
+      id: '/api/order-payment-methods'
+      path: '/api/order-payment-methods'
+      fullPath: '/api/order-payment-methods'
+      preLoaderRoute: typeof ApiOrderPaymentMethodsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/game/$slug': {
+      id: '/game/$slug'
+      path: '/game/$slug'
+      fullPath: '/game/$slug'
+      preLoaderRoute: typeof GameSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/order-status/$reference': {
+      id: '/order-status/$reference'
+      path: '/order-status/$reference'
+      fullPath: '/order-status/$reference'
+      preLoaderRoute: typeof OrderStatusReferenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/product/$slug': {
+      id: '/product/$slug'
+      path: '/product/$slug'
+      fullPath: '/product/$slug'
+      preLoaderRoute: typeof ProductSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/access': {
+      id: '/api/admin/access'
+      path: '/api/admin/access'
+      fullPath: '/api/admin/access'
+      preLoaderRoute: typeof ApiAdminAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/order-email-settings': {
+      id: '/api/admin/order-email-settings'
+      path: '/api/admin/order-email-settings'
+      fullPath: '/api/admin/order-email-settings'
+      preLoaderRoute: typeof ApiAdminOrderEmailSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/orders/': {
+      id: '/api/orders/'
+      path: '/api/orders'
+      fullPath: '/api/orders/'
+      preLoaderRoute: typeof ApiOrdersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/reviews/': {
+      id: '/api/reviews/'
+      path: '/api/reviews'
+      fullPath: '/api/reviews/'
+      preLoaderRoute: typeof ApiReviewsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/order-notifications/': {
+      id: '/api/admin/order-notifications/'
+      path: '/api/admin/order-notifications'
+      fullPath: '/api/admin/order-notifications/'
+      preLoaderRoute: typeof ApiAdminOrderNotificationsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/order-payment-methods/': {
+      id: '/api/admin/order-payment-methods/'
+      path: '/api/admin/order-payment-methods'
+      fullPath: '/api/admin/order-payment-methods/'
+      preLoaderRoute: typeof ApiAdminOrderPaymentMethodsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/order-payment-methods/$method': {
+      id: '/api/admin/order-payment-methods/$method'
+      path: '/api/admin/order-payment-methods/$method'
+      fullPath: '/api/admin/order-payment-methods/$method'
+      preLoaderRoute: typeof ApiAdminOrderPaymentMethodsMethodRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/orders/': {
+      id: '/api/admin/orders/'
+      path: '/api/admin/orders'
+      fullPath: '/api/admin/orders/'
+      preLoaderRoute: typeof ApiAdminOrdersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/orders/summary': {
+      id: '/api/admin/orders/summary'
+      path: '/api/admin/orders/summary'
+      fullPath: '/api/admin/orders/summary'
+      preLoaderRoute: typeof ApiAdminOrdersSummaryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/push-notifications/': {
+      id: '/api/admin/push-notifications/'
+      path: '/api/admin/push-notifications'
+      fullPath: '/api/admin/push-notifications/'
+      preLoaderRoute: typeof ApiAdminPushNotificationsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/push-notifications/subscription-status': {
+      id: '/api/admin/push-notifications/subscription-status'
+      path: '/api/admin/push-notifications/subscription-status'
+      fullPath: '/api/admin/push-notifications/subscription-status'
+      preLoaderRoute: typeof ApiAdminPushNotificationsSubscriptionStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/push-notifications/subscriptions': {
+      id: '/api/admin/push-notifications/subscriptions'
+      path: '/api/admin/push-notifications/subscriptions'
+      fullPath: '/api/admin/push-notifications/subscriptions'
+      preLoaderRoute: typeof ApiAdminPushNotificationsSubscriptionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/push-notifications/test': {
+      id: '/api/admin/push-notifications/test'
+      path: '/api/admin/push-notifications/test'
+      fullPath: '/api/admin/push-notifications/test'
+      preLoaderRoute: typeof ApiAdminPushNotificationsTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/reviews/': {
+      id: '/api/admin/reviews/'
+      path: '/api/admin/reviews'
+      fullPath: '/api/admin/reviews/'
+      preLoaderRoute: typeof ApiAdminReviewsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/orders/$reference/status': {
+      id: '/api/orders/$reference/status'
+      path: '/api/orders/$reference/status'
+      fullPath: '/api/orders/$reference/status'
+      preLoaderRoute: typeof ApiOrdersReferenceStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/order-notifications/$id/read': {
+      id: '/api/admin/order-notifications/$id/read'
+      path: '/api/admin/order-notifications/$id/read'
+      fullPath: '/api/admin/order-notifications/$id/read'
+      preLoaderRoute: typeof ApiAdminOrderNotificationsIdReadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/orders/$id/': {
+      id: '/api/admin/orders/$id/'
+      path: '/api/admin/orders/$id'
+      fullPath: '/api/admin/orders/$id/'
+      preLoaderRoute: typeof ApiAdminOrdersIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/orders/$id/payment-proof': {
+      id: '/api/admin/orders/$id/payment-proof'
+      path: '/api/admin/orders/$id/payment-proof'
+      fullPath: '/api/admin/orders/$id/payment-proof'
+      preLoaderRoute: typeof ApiAdminOrdersIdPaymentProofRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/reviews/$id/': {
+      id: '/api/admin/reviews/$id/'
+      path: '/api/admin/reviews/$id'
+      fullPath: '/api/admin/reviews/$id/'
+      preLoaderRoute: typeof ApiAdminReviewsIdIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/reviews/$id/approve': {
+      id: '/api/admin/reviews/$id/approve'
+      path: '/api/admin/reviews/$id/approve'
+      fullPath: '/api/admin/reviews/$id/approve'
+      preLoaderRoute: typeof ApiAdminReviewsIdApproveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/reviews/$id/reject': {
+      id: '/api/admin/reviews/$id/reject'
+      path: '/api/admin/reviews/$id/reject'
+      fullPath: '/api/admin/reviews/$id/reject'
+      preLoaderRoute: typeof ApiAdminReviewsIdRejectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/orders/$reference/payment-proof/complete': {
+      id: '/api/orders/$reference/payment-proof/complete'
+      path: '/api/orders/$reference/payment-proof/complete'
+      fullPath: '/api/orders/$reference/payment-proof/complete'
+      preLoaderRoute: typeof ApiOrdersReferencePaymentProofCompleteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/orders/$reference/payment-proof/upload-url': {
+      id: '/api/orders/$reference/payment-proof/upload-url'
+      path: '/api/orders/$reference/payment-proof/upload-url'
+      fullPath: '/api/orders/$reference/payment-proof/upload-url'
+      preLoaderRoute: typeof ApiOrdersReferencePaymentProofUploadUrlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/orders/$id/email/retry': {
+      id: '/api/admin/orders/$id/email/retry'
+      path: '/api/admin/orders/$id/email/retry'
+      fullPath: '/api/admin/orders/$id/email/retry'
+      preLoaderRoute: typeof ApiAdminOrdersIdEmailRetryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AccountRoute: AccountRoute,
+  CartRoute: CartRoute,
+  CategoriesRoute: CategoriesRoute,
+  CheckoutRoute: CheckoutRoute,
+  ContactRoute: ContactRoute,
+  FaqRoute: FaqRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
+  GamesRoute: GamesRoute,
+  OffersRoute: OffersRoute,
+  OrderTrackingRoute: OrderTrackingRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  ReviewsRoute: ReviewsRoute,
+  ShopRoute: ShopRoute,
+  SignInRoute: SignInRoute,
+  SignUpRoute: SignUpRoute,
+  WalletRoute: WalletRoute,
+  AdminOrdersRoute: AdminOrdersRoute,
+  AdminReviewsRoute: AdminReviewsRoute,
+  AdminWalletRoute: AdminWalletRoute,
+  ApiHealthzRoute: ApiHealthzRoute,
+  ApiOrderPaymentMethodsRoute: ApiOrderPaymentMethodsRoute,
+  GameSlugRoute: GameSlugRoute,
+  OrderStatusReferenceRoute: OrderStatusReferenceRoute,
+  ProductSlugRoute: ProductSlugRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  ApiAdminAccessRoute: ApiAdminAccessRoute,
+  ApiAdminOrderEmailSettingsRoute: ApiAdminOrderEmailSettingsRoute,
+  ApiOrdersIndexRoute: ApiOrdersIndexRoute,
+  ApiReviewsIndexRoute: ApiReviewsIndexRoute,
+  ApiAdminOrderPaymentMethodsMethodRoute:
+    ApiAdminOrderPaymentMethodsMethodRoute,
+  ApiAdminOrdersSummaryRoute: ApiAdminOrdersSummaryRoute,
+  ApiAdminPushNotificationsSubscriptionStatusRoute:
+    ApiAdminPushNotificationsSubscriptionStatusRoute,
+  ApiAdminPushNotificationsSubscriptionsRoute:
+    ApiAdminPushNotificationsSubscriptionsRoute,
+  ApiAdminPushNotificationsTestRoute: ApiAdminPushNotificationsTestRoute,
+  ApiOrdersReferenceStatusRoute: ApiOrdersReferenceStatusRoute,
+  ApiAdminOrderNotificationsIndexRoute: ApiAdminOrderNotificationsIndexRoute,
+  ApiAdminOrderPaymentMethodsIndexRoute: ApiAdminOrderPaymentMethodsIndexRoute,
+  ApiAdminOrdersIndexRoute: ApiAdminOrdersIndexRoute,
+  ApiAdminPushNotificationsIndexRoute: ApiAdminPushNotificationsIndexRoute,
+  ApiAdminReviewsIndexRoute: ApiAdminReviewsIndexRoute,
+  ApiAdminOrderNotificationsIdReadRoute: ApiAdminOrderNotificationsIdReadRoute,
+  ApiAdminOrdersIdPaymentProofRoute: ApiAdminOrdersIdPaymentProofRoute,
+  ApiAdminReviewsIdApproveRoute: ApiAdminReviewsIdApproveRoute,
+  ApiAdminReviewsIdRejectRoute: ApiAdminReviewsIdRejectRoute,
+  ApiOrdersReferencePaymentProofCompleteRoute:
+    ApiOrdersReferencePaymentProofCompleteRoute,
+  ApiOrdersReferencePaymentProofUploadUrlRoute:
+    ApiOrdersReferencePaymentProofUploadUrlRoute,
+  ApiAdminOrdersIdIndexRoute: ApiAdminOrdersIdIndexRoute,
+  ApiAdminReviewsIdIndexRoute: ApiAdminReviewsIdIndexRoute,
+  ApiAdminOrdersIdEmailRetryRoute: ApiAdminOrdersIdEmailRetryRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
