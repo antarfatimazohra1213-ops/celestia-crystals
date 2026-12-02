@@ -1,7 +1,9 @@
 type HeadMeta = { title?: string; name?: string; property?: string; content?: string };
 
-/** Per-route title and share text; the page also refreshes these in the visitor's language. */
-export function pageHead(title: string, description: string): { meta: HeadMeta[] } {
+type PageHead = { meta: Array<HeadMeta> };
+
+/* Per-route title and share text; the page also refreshes these in the visitor's language. */
+export function pageHead(title: string, description: string): PageHead {
   const full = `${title} | Celestia Store`;
   return {
     meta: [

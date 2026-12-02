@@ -4,14 +4,14 @@ import type { Game } from "@/data/catalog";
 import { img } from "@/config";
 import { useI18n } from "@/lib/i18n";
 
-export function GameCard({ game, badge }: { game: Game; badge?: string }) {
+export function GameCard({ game, badge }: { game: Game; badge?: string }): React.JSX.Element  {
   const { t, l } = useI18n();
   return (
     <Link href={`/game/${game.slug}`} data-testid={`card-game-${game.slug}`}
       className="game-card-surface soft-card group flex flex-col overflow-hidden rounded-[1.6rem] p-2">
       <div className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-secondary">
         <img src={img(game.image)} alt="" loading="lazy" className="game-card-image h-full w-full object-cover transition-transform duration-500" />
-        {badge && <span className="absolute start-2 top-2 rounded-full bg-card/90 px-2.5 py-1 text-[11px] font-bold text-[hsl(var(--wine))] shadow-sm">{badge}</span>}
+        {((badge) !== undefined && (badge) !== "") && <span className="absolute start-2 top-2 rounded-full bg-card/90 px-2.5 py-1 text-[11px] font-bold text-[hsl(var(--wine))] shadow-sm">{badge}</span>}
         <span className="absolute bottom-2 start-2 rounded-full bg-card/90 px-2.5 py-1 text-[11px] font-semibold text-[hsl(var(--wine))]">{l(game.currency)}</span>
       </div>
       <div className="flex flex-1 flex-col px-2 pb-2 pt-3">

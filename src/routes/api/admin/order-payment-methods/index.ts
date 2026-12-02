@@ -6,8 +6,8 @@ export const Route = createFileRoute("/api/admin/order-payment-methods/")({
       GET: async ({ request }) => {
         const s = await import("@/lib/store.server");
         const admin = await s.requireAdmin(request);
-        if (admin instanceof Response) {
-          return admin;
+        if (!admin.authorized) {
+          return admin.response;
         }
         try {
           return s.json({ methods: await s.getPaymentSettings() });

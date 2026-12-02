@@ -1,8 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { getGame, getPackage, isPriced, type Game, type Package } from "@/data/catalog";
+import { z } from "zod";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { getGame, getPackage, isPriced } from '@/data/catalog';
+import type { Game, Package } from '@/data/catalog';
 import { STORE } from "@/config";
 
-/** Celestia cart namespace. Only the immediately previous game cart is migrated, once. */
+/* Celestia cart namespace. Only the immediately previous game cart is migrated, once. */
 const KEY = "celestia-cart-v1";
 const LEGACY_KEY = "lauren-cart-v1";
 const MIGRATED_FLAG = "celestia-cart-migrated";
@@ -10,107 +13,113 @@ const MIGRATED_FLAG = "celestia-cart-migrated";
 function migrateOnce() {
   try {
     const ls = window.localStorage;
-    if (ls.getItem(MIGRATED_FLAG)) return;
+    if (((ls.getItem(MIGRATED_FLAG)) !== null && (ls.getItem(MIGRATED_FLAG)) !== "")) {return;}
     ls.setItem(MIGRATED_FLAG, "1");
-    if (ls.getItem(KEY) !== null) return;
+    if (ls.getItem(KEY) !== null) {return;}
     const legacy = ls.getItem(LEGACY_KEY);
-    if (legacy) ls.setItem(KEY, legacy); // validated item-by-item in load()
-  } catch { /* storage unavailable */ }
+    if (((legacy) !== null && (legacy) !== "")) {ls.setItem(KEY, legacy);}
+  } catch {
+    /* storage unavailable */
+  }
 }
 
 export type CartLine = { game: string; pkg: string; qty: number };
 export type ResolvedLine = { key: string; game: Game; pkg: Package; qty: number; unit: number | null; lineTotal: number | null };
 
-export const lineKey = (game: string, pkg: string) => `${game}::${pkg}`;
+export const lineKey = (game: string, pkg: string): string  => `${game}::${pkg}`;
 
-export function removeCartLines(lines: CartLine[], submittedKeys: Iterable<string>): CartLine[] {
+export function removeCartLines(lines: Array<CartLine>, submittedKeys: Iterable<string>): Array<CartLine> {
   const submitted = new Set(submittedKeys);
-  if (submitted.size === 0) return lines;
+  if (submitted.size === 0) {return lines;}
   return lines.filter((line) => !submitted.has(lineKey(line.game, line.pkg)));
 }
 
-export function persistCartLines(lines: CartLine[], storage: Pick<Storage, "setItem">): void {
-  try { storage.setItem(KEY, JSON.stringify(lines)); } catch { /* storage unavailable */ }
-}
-
-export const clampQty = (n: unknown) => {
-  const v = Math.floor(Number(n));
-  if (!Number.isFinite(v)) return 1;
-  return Math.min(STORE.maxQty, Math.max(1, v));
-};
-
-const valid = (game: unknown, pkg: unknown): game is string => {
-  if (typeof game !== "string" || typeof pkg !== "string") return false;
-  const g = getGame(game);
-  return !!g && !!getPackage(g, pkg);
-};
-
-function load(): CartLine[] {
-  migrateOnce();
-  try {
-    const raw = window.localStorage.getItem(KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    const map = new Map<string, CartLine>();
-    for (const item of parsed) {
-      if (!item || typeof item !== "object") continue;
-      const { game, pkg, qty } = item as Record<string, unknown>;
-      if (!valid(game, pkg)) continue;
-      const k = lineKey(game, pkg as string);
-      const prev = map.get(k);
-      map.set(k, { game, pkg: pkg as string, qty: clampQty((prev?.qty ?? 0) + clampQty(qty)) });
-    }
-    return [...map.values()];
-  } catch {
-    return [];
+export function persistCartLines(lines: Array<CartLine>, storage: Pick<Storage, "setItem">): void {
+  try { storage.setItem(KEY, JSON.stringify(lines)); } catch {
+    /* storage unavailable */
   }
 }
 
+export const clampQty = (n: number): number  => {
+  const v = Math.floor(n);
+  if (!Number.isFinite(v)) {return 1;}
+  return Math.min(STORE.maxQty, Math.max(1, v));
+};
+
+const valid = (game: string, pkg: string): boolean => {
+  const found = getGame(game);
+  return found !== undefined && getPackage(found, pkg) !== undefined;
+};
+
+const storedCartLine = z.object({ game: z.string(), pkg: z.string(), qty: z.coerce.number().default(1) });
+function load(): Array<CartLine> {
+  migrateOnce();
+  try {
+    const raw = window.localStorage.getItem(KEY);
+    if (raw === null || raw === "") { return []; }
+    const items = z.array(z.unknown()).parse(JSON.parse(raw));
+    const map = new Map<string, CartLine>();
+    for (const candidate of items) {
+      const parsed = storedCartLine.safeParse(candidate);
+      if (!parsed.success) { continue; }
+      const { game, pkg, qty } = parsed.data;
+      if (!valid(game, pkg)) { continue; }
+      const key = lineKey(game, pkg);
+      const previous = map.get(key);
+      map.set(key, { game, pkg, qty: clampQty((previous?.qty ?? 0) + clampQty(qty)) });
+    }
+    return [...map.values()];
+  } catch { return []; }
+}
+
 type Ctx = {
-  lines: ResolvedLine[];
+  lines: Array<ResolvedLine>;
   count: number;
-  /** Sum of priced lines only. */
+  /* Sum of priced lines only. */
   knownSubtotal: number;
   unpricedCount: number;
-  /** Exact total when every line is priced, otherwise null ("To be confirmed"). */
+  /* Exact total when every line is priced, otherwise null ("To be confirmed"). */
   total: number | null;
   add: (game: string, pkg: string, qty?: number) => void;
   setQty: (key: string, qty: number) => void;
   remove: (key: string) => void;
-  removeMany: (keys: string[]) => void;
+  removeMany: (keys: Array<string>) => void;
   clear: () => void;
 };
 
 const CartContext = createContext<Ctx | null>(null);
 
-export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartLine[]>(() => (typeof window === "undefined" ? [] : load()));
+export function CartProvider({ children }: { children: ReactNode }): React.JSX.Element  {
+  const [items, setItems] = useState<Array<CartLine>>(() => (typeof window === "undefined" ? [] : load()));
   const itemsRef = useRef(items);
 
-  const commitItems = useCallback((next: CartLine[]) => {
+  const commitItems = useCallback((next: Array<CartLine>): void  => {
     itemsRef.current = next;
     setItems(next);
-    try { persistCartLines(next, window.localStorage); } catch { /* storage unavailable */ }
+    try { persistCartLines(next, window.localStorage); } catch {
+    /* storage unavailable */
+  }
   }, []);
 
-  useEffect(() => {
-    try { window.localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* storage unavailable */ }
+  useEffect((): void  => {
+    try { window.localStorage.setItem(KEY, JSON.stringify(items)); } catch {
+    /* storage unavailable */
+  }
   }, [items]);
 
   useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== KEY) return;
+    const onStorage = (e: StorageEvent): void  => {
+      if (e.key !== KEY) {return;}
       const next = load();
       itemsRef.current = next;
       setItems(next);
     };
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    return (): void  =>{  window.removeEventListener("storage", onStorage); };
   }, []);
 
   const add = useCallback((game: string, pkg: string, qty = 1) => {
-    if (!valid(game, pkg)) return;
+    if (!valid(game, pkg)) {return;}
     const prev = itemsRef.current;
     const found = prev.find((l) => l.game === game && l.pkg === pkg);
     const next = found
@@ -118,23 +127,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
       : [...prev, { game, pkg, qty: clampQty(qty) }];
     commitItems(next);
   }, [commitItems]);
-  const setQty = useCallback((key: string, qty: number) => {
+  const setQty = useCallback((key: string, qty: number): void  => {
     commitItems(itemsRef.current.map((l) => (lineKey(l.game, l.pkg) === key ? { ...l, qty: clampQty(qty) } : l)));
   }, [commitItems]);
-  const remove = useCallback((key: string) => {
+  const remove = useCallback((key: string): void  => {
     commitItems(itemsRef.current.filter((l) => lineKey(l.game, l.pkg) !== key));
   }, [commitItems]);
-  const removeMany = useCallback((keys: string[]) => {
+  const removeMany = useCallback((keys: Array<string>): void  => {
     commitItems(removeCartLines(itemsRef.current, keys));
   }, [commitItems]);
-  const clear = useCallback(() => commitItems([]), [commitItems]);
+  const clear = useCallback((): void  =>{  commitItems([]); }, [commitItems]);
 
   const value = useMemo(() => {
-    const lines: ResolvedLine[] = [];
+    const lines: Array<ResolvedLine> = [];
     for (const l of items) {
       const game = getGame(l.game);
-      const pkg = game && getPackage(game, l.pkg);
-      if (!game || !pkg) continue;
+      const pkg = game === undefined ? undefined : getPackage(game, l.pkg);
+      if (game === undefined || pkg === undefined) {continue;}
       const unit = isPriced(pkg) ? pkg.priceDzd : null;
       lines.push({ key: lineKey(l.game, l.pkg), game, pkg, qty: l.qty, unit, lineTotal: unit === null ? null : unit * l.qty });
     }
@@ -153,8 +162,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
-export function useCart() {
+export function useCart(): Ctx  {
   const ctx = useContext(CartContext);
-  if (!ctx) throw new Error("useCart must be used inside CartProvider");
+  if (!ctx) {throw new Error("useCart must be used inside CartProvider");}
   return ctx;
 }

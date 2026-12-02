@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { GetCustomerOrderStatusHeader, GetCustomerOrderStatusParams } from "@/lib/api-zod";
+import { GetCustomerOrderStatusHeader, GetCustomerOrderStatusParams } from "@/lib/api-zod/generated/api";
 
 export const Route = createFileRoute("/api/orders/$reference/status")({
   server: {

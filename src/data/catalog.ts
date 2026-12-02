@@ -1,4 +1,4 @@
-/**
+/*
  * CELESTIA CATALOG — single source of truth for games, packages and prices. See CATALOG.md.
  *
  * priceDzd: a positive number in Algerian dinar, or null = "Price on request".
@@ -9,10 +9,10 @@
 import type { L } from "@/lib/i18n";
 
 export type CategoryId = "moba" | "rpg" | "battle-royale" | "romance" | "sandbox" | "action";
-export const CATEGORIES: CategoryId[] = ["moba", "rpg", "battle-royale", "romance", "sandbox"];
+export const CATEGORIES: Array<CategoryId> = ["moba", "rpg", "battle-royale", "romance", "sandbox"];
 
 export type ServerField =
-  | { kind: "select"; label: L; options: { value: string; label: L }[] }
+  | { kind: "select"; label: L; options: Array<{ value: string; label: L }> }
   | { kind: "text"; label: L; placeholder: L; hint?: L };
 
 export type Package = { id: string; priceDzd: number | null } & (
@@ -23,13 +23,13 @@ export type Package = { id: string; priceDzd: number | null } & (
 export type Game = {
   slug: string;
   name: string;
-  /** Arabic transliteration + aliases used by search. */
+  /* Arabic transliteration + aliases used by search. */
   nameAr: string;
-  aliases: string[];
+  aliases: Array<string>;
   currency: L;
   category: CategoryId;
   image: string;
-  /** Editorial selections (not sales ranking). */
+  /* Editorial selections (not sales ranking). */
   featured: boolean;
   popular: boolean;
   tagline: L;
@@ -41,20 +41,20 @@ export type Game = {
   platform?: ServerField | null;
   note?: L;
   packageNote?: L;
-  packages: Package[];
+  packages: Array<Package>;
 };
 
-const pk = (id: string, amount: number, priceDzd: number | null = null, name?: L): Package => (name !== undefined ? { id, amount, priceDzd, name } : { id, amount, priceDzd });
+const pk = (id: string, amount: number, priceDzd: number | null = null, name?: L): Package => (name === undefined ? { id, amount, priceDzd } : { id, amount, priceDzd, name });
 const namedPk = (id: string, name: L): Package => ({ id, amount: null, priceDzd: null, name });
 
-const REGIONS = (extra: string[] = []) => [
+const REGIONS = (extra: Array<string> = []) => [
   { value: "America", label: { en: "America", ar: "أمريكا" } },
   { value: "Europe", label: { en: "Europe", ar: "أوروبا" } },
   { value: "Asia", label: { en: "Asia", ar: "آسيا" } },
   ...extra.map((v) => ({ value: v, label: { en: v, ar: v } })),
 ];
 
-export const GAMES: Game[] = [
+export const GAMES: Array<Game> = [
   {
     slug: "mobile-legends", name: "Mobile Legends: Bang Bang", nameAr: "موبايل ليجندز", aliases: ["mlbb", "ml", "موبايل ليجند", "ماسات"],
     currency: { en: "Diamonds", ar: "ماسة" }, category: "moba", image: "mlbb.jpg", featured: true, popular: true,
@@ -162,7 +162,7 @@ export const GAMES: Game[] = [
     accountHint: { en: "Enter your username, not your display name: 3–20 English letters or numbers, with at most one underscore (not at either end).", ar: "أدخل اسم المستخدم لا الاسم الظاهر: من 3 إلى 20 حرفًا إنجليزيًا أو رقمًا، مع شرطة سفلية واحدة كحد أقصى (ليست في البداية أو النهاية)." },
     server: null,
     note: { en: "Method and availability are confirmed on WhatsApp. We never ask for your password or login codes.", ar: "تُؤكَّد الطريقة والتوفر عبر واتساب. لا نطلب أبدًا كلمة المرور أو رموز الدخول." },
-    packages: [pk("rbx-400", 400), pk("rbx-800", 800), pk("rbx-1700", 1700), pk("rbx-4500", 4500), pk("rbx-10000", 10000)],
+    packages: [pk("rbx-400", 400), pk("rbx-800", 800), pk("rbx-1700", 1700), pk("rbx-4500", 4500), pk("rbx-10000", 10_000)],
   },
   {
     slug: "free-fire", name: "Free Fire", nameAr: "فري فاير", aliases: ["ff", "freefire", "فري فاير", "جواهر"],
@@ -241,15 +241,15 @@ export const GAMES: Game[] = [
   },
 ];
 
-/** Real offers only. Leave empty when nothing is running (see CATALOG.md). */
+/* Real offers only. Leave empty when nothing is running (see CATALOG.md). */
 export type Offer = { gameSlug: string; packageId: string; title: L; detail: L };
-export const OFFERS: Offer[] = [];
+export const OFFERS: Array<Offer> = [];
 
-export const getGame = (slug: string) => GAMES.find((g) => g.slug === slug);
-export const getPackage = (game: Game, id: string) => game.packages.find((p) => p.id === id);
+export const getGame = (slug: string): Game | undefined  => GAMES.find((g) => g.slug === slug);
+export const getPackage = (game: Game, id: string): Package | undefined  => game.packages.find((p) => p.id === id);
 export const isPriced = (p: Package): p is Package & { priceDzd: number } =>
   typeof p.priceDzd === "number" && Number.isFinite(p.priceDzd) && p.priceDzd > 0;
-export const lowestPrice = (g: Game) => {
+export const lowestPrice = (g: Game): number | null  => {
   const prices = g.packages.filter(isPriced).map((p) => p.priceDzd);
-  return prices.length ? Math.min(...prices) : null;
+  return prices.length > 0 ? Math.min(...prices) : null;
 };

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState } from 'react';
+import type { SubmitEvent, ReactNode } from 'react';
 import { Link, useLocation, useSearch } from "@/lib/router-compat";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "framer-motion";
 import { ArrowUp, Languages, Menu, Search, ShoppingBag, X } from "lucide-react";
@@ -27,10 +28,10 @@ function useIsActive() {
   const [location] = useLocation();
   const search = useSearch();
   const popular = new URLSearchParams(search).get("popular") === "1";
-  return (href: string) => {
-    if (href === "/") return location === "/";
-    if (href === "/games?popular=1") return location === "/games" && popular;
-    if (href === "/games") return (location === "/games" && !popular) || location.startsWith("/game/");
+  return (href: string): boolean  => {
+    if (href === "/") {return location === "/";}
+    if (href === "/games?popular=1") {return location === "/games" && popular;}
+    if (href === "/games") {return (location === "/games" && !popular) || location.startsWith("/game/");}
     return location.startsWith(href);
   };
 }
@@ -38,7 +39,7 @@ function useIsActive() {
 function LangSwitch({ className = "" }: { className?: string }) {
   const { t, lang, setLang } = useI18n();
   return (
-    <button type="button" onClick={() => setLang(lang === "ar" ? "en" : "ar")} aria-label={t.header.switchLabel} data-testid="button-language"
+    <button type="button" onClick={(): void  =>{  setLang(lang === "ar" ? "en" : "ar"); }} aria-label={t.header.switchLabel} data-testid="button-language"
       lang={lang === "ar" ? "en" : "ar"}
       className={`inline-flex h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm font-bold text-[hsl(var(--wine))] transition hover:bg-secondary active:scale-95 ${className}`}>
       <Languages className="h-4 w-4" />{t.header.switchTo}
@@ -50,7 +51,7 @@ function AccountNavigation({ mobile = false, onDone, className = "" }: { mobile?
   const { t } = useI18n();
   const { isLoaded, user } = useUser();
   const { signOut } = useClerk();
-  if (!isLoaded) return null;
+  if (!isLoaded) {return null;}
 
   if (!user) {
     return (
@@ -65,12 +66,12 @@ function AccountNavigation({ mobile = false, onDone, className = "" }: { mobile?
 
   return (
     <nav aria-label={t.auth.accountMenuLabel} className={`${mobile ? "mt-4 grid grid-cols-2 gap-2" : "items-center gap-1"} ${mobile ? "grid" : "hidden lg:flex"} ${className}`}>
-      <Link href="/account" onClick={onDone} title={user.fullName || t.auth.account} data-testid={`link-${mobile ? "mobile-" : ""}account`}
+      <Link href="/account" onClick={onDone} title={((user.fullName) !== null && (user.fullName) !== "" ? (user.fullName) : t.auth.account)} data-testid={`link-${mobile ? "mobile-" : ""}account`}
         className={`${mobile ? "justify-center rounded-2xl py-3.5" : "max-w-36 rounded-full px-3 py-2"} btn-outline inline-flex items-center truncate text-sm font-bold`}>
-        {user.firstName || t.auth.account}
+        {((user.firstName) !== null && (user.firstName) !== "" ? (user.firstName) : t.auth.account)}
       </Link>
       {mobile && (
-        <button type="button" onClick={() => { onDone?.(); void signOut({ redirectUrl: "/" }); }}
+        <button type="button" onClick={(): void  => { onDone?.(); void signOut({ redirectUrl: "/" }); }}
           className="btn-rose inline-flex items-center justify-center rounded-2xl py-3.5 text-sm font-bold" data-testid="button-mobile-logout">
           {t.auth.logout}
         </button>
@@ -83,7 +84,7 @@ function SearchBox({ onDone, id, autoFocus }: { onDone?: () => void; id: string;
   const { t } = useI18n();
   const [q, setQ] = useState("");
   const [, navigate] = useLocation();
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent): void  => {
     e.preventDefault();
     navigate(q.trim() ? `/games?q=${encodeURIComponent(q.trim())}` : "/games");
     setQ("");
@@ -93,7 +94,7 @@ function SearchBox({ onDone, id, autoFocus }: { onDone?: () => void; id: string;
     <form role="search" onSubmit={submit} className="relative w-full">
       <label htmlFor={id} className="sr-only">{t.search.label}</label>
       <Search className="pointer-events-none absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-      <input id={id} autoFocus={autoFocus} value={q} onChange={(e) => setQ(e.target.value)} type="search" enterKeyHint="search"
+      <input id={id} autoFocus={autoFocus} value={q} onChange={(e) =>{  setQ(e.target.value); }} type="search" enterKeyHint="search"
         placeholder={t.search.placeholder} data-testid={`input-${id}`}
         className="h-12 w-full rounded-full border border-input bg-card pe-24 ps-11 text-base outline-none transition focus:border-[hsl(var(--rose))] md:text-sm" />
       <button type="submit" className="btn-rose absolute end-1.5 top-1/2 h-9 -translate-y-1/2 rounded-full px-4 text-xs font-bold" data-testid={`button-submit-${id}`}>{t.search.submit}</button>
@@ -111,22 +112,24 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   onCloseRef.current = onClose;
 
   useEffect(() => {
-    if (!open) return;
-    const prev = document.activeElement as HTMLElement | null;
+    if (!open) {return () => {
+        /* No listener was registered. */
+      };}
+    const prev = document.querySelector<HTMLElement>(":focus");
     document.body.style.overflow = "hidden";
     const id = window.setTimeout(() => closeRef.current?.focus(), 40);
-    const onKey = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent): void  => {
       if (e.key === "Escape") { e.preventDefault(); onCloseRef.current(); return; }
-      if (e.key !== "Tab" || !panel.current) return;
+      if (e.key !== "Tab" || !panel.current) {return;}
       const f = [...panel.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input,[tabindex]:not([tabindex="-1"])')];
-      if (!f.length) return;
-      const first = f[0], last = f[f.length - 1];
-      if (first === undefined || last === undefined) return;
+      if (f.length === 0) {return;}
+      const first = f[0], last = f.at(-1);
+      if (first === undefined || last === undefined) {return;}
       if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     };
     document.addEventListener("keydown", onKey);
-    return () => { window.clearTimeout(id); document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; prev?.focus?.(); };
+    return (): void  => { window.clearTimeout(id); document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; prev?.focus?.(); };
   }, [open]);
 
   const off = dir === "rtl" ? "-100%" : "100%";
@@ -199,12 +202,12 @@ function Header() {
   const [bump, setBump] = useState(0);
   const scrollFrame = useRef<number | null>(null);
 
-  useEffect(() => { setMenu(false); setSearchOpen(false); }, [location, search]);
-  useEffect(() => { if (count > prevCount.current) setBump((b) => b + 1); prevCount.current = count; }, [count]);
+  useEffect((): void  => { setMenu(false); setSearchOpen(false); }, [location, search]);
+  useEffect((): void  => { if (count > prevCount.current) {setBump((b) => b + 1);} prevCount.current = count; }, [count]);
   useEffect(() => {
-    const update = () => {
-      if (scrollFrame.current !== null) return;
-      scrollFrame.current = window.requestAnimationFrame(() => {
+    const update = (): void  => {
+      if (scrollFrame.current !== null) {return;}
+      scrollFrame.current = window.requestAnimationFrame((): void  => {
         scrollFrame.current = null;
         const next = window.scrollY > 12;
         setScrolled((current) => current === next ? current : next);
@@ -212,16 +215,18 @@ function Header() {
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
-    return () => {
+    return (): void  => {
       window.removeEventListener("scroll", update);
-      if (scrollFrame.current !== null) window.cancelAnimationFrame(scrollFrame.current);
+      if (scrollFrame.current !== null) {window.cancelAnimationFrame(scrollFrame.current);}
     };
   }, []);
   useEffect(() => {
-    if (!searchOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setSearchOpen(false); };
+    if (!searchOpen) {return () => {
+        /* No listener was registered. */
+      };}
+    const onKey = (e: KeyboardEvent): void  => { if (e.key === "Escape") {setSearchOpen(false);} };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return (): void  =>{  window.removeEventListener("keydown", onKey); };
   }, [searchOpen]);
 
   const circle = "relative grid h-11 w-11 shrink-0 place-items-center rounded-full border border-border bg-card text-[hsl(var(--wine))] transition hover:bg-secondary active:scale-95";
@@ -248,7 +253,7 @@ function Header() {
           </nav>
           <AccountNavigation />
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            <button type="button" onClick={() => setSearchOpen((s) => !s)} aria-label={searchOpen ? t.header.closeSearch : t.header.search} aria-expanded={searchOpen} data-testid="button-search" className={circle}>
+            <button type="button" onClick={(): void  =>{  setSearchOpen((s) => !s); }} aria-label={searchOpen ? t.header.closeSearch : t.header.search} aria-expanded={searchOpen} data-testid="button-search" className={circle}>
               {searchOpen ? <X className="h-[18px] w-[18px]" /> : <Search className="h-[18px] w-[18px]" />}
             </button>
             <div className="hidden lg:block"><LangSwitch /></div>
@@ -260,7 +265,7 @@ function Header() {
                   className="grid h-5 min-w-5 place-items-center rounded-full bg-[hsl(var(--wine))] px-1 text-[11px] font-bold text-[hsl(30_50%_96%)]" data-testid="text-cart-count"><bdi>{count}</bdi></motion.span>
               )}
             </Link>
-            <button type="button" onClick={() => setMenu(true)} aria-label={t.header.openMenu} aria-expanded={menu} aria-haspopup="dialog" data-testid="button-menu" className={`${circle} lg:hidden`}>
+            <button type="button" onClick={(): void  =>{  setMenu(true); }} aria-label={t.header.openMenu} aria-expanded={menu} aria-haspopup="dialog" data-testid="button-menu" className={`${circle} lg:hidden`}>
               <Menu className="h-5 w-5" />
             </button>
           </div>
@@ -269,12 +274,12 @@ function Header() {
           {searchOpen && (
             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}
               className="border-t border-border/60 bg-background">
-              <div className="mx-auto max-w-2xl px-5 py-4"><SearchBox id="site-search" autoFocus onDone={() => setSearchOpen(false)} /></div>
+              <div className="mx-auto max-w-2xl px-5 py-4"><SearchBox id="site-search" autoFocus onDone={(): void  =>{  setSearchOpen(false); }} /></div>
             </motion.div>
           )}
         </AnimatePresence>
       </header>
-      <Drawer open={menu} onClose={() => setMenu(false)} />
+      <Drawer open={menu} onClose={(): void  =>{  setMenu(false); }} />
     </>
   );
 }
@@ -286,9 +291,9 @@ function ScrollToTopButton() {
   const frame = useRef<number | null>(null);
 
   useEffect(() => {
-    const update = () => {
-      if (frame.current !== null) return;
-      frame.current = window.requestAnimationFrame(() => {
+    const update = (): void  => {
+      if (frame.current !== null) {return;}
+      frame.current = window.requestAnimationFrame((): void  => {
         frame.current = null;
         const next = window.scrollY > 480;
         setVisible((current) => current === next ? current : next);
@@ -296,9 +301,9 @@ function ScrollToTopButton() {
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
-    return () => {
+    return (): void  => {
       window.removeEventListener("scroll", update);
-      if (frame.current !== null) window.cancelAnimationFrame(frame.current);
+      if (frame.current !== null) {window.cancelAnimationFrame(frame.current);}
     };
   }, []);
 
@@ -311,10 +316,10 @@ function ScrollToTopButton() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.94 }}
           transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
-          onClick={() => window.scrollTo({
+          onClick={(): void  =>{  window.scrollTo({
             top: 0,
             behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-          })}
+          }); }}
           className="btn-rose fixed bottom-5 end-5 z-30 grid h-12 w-12 place-items-center rounded-full shadow-lg"
         >
           <ArrowUp className="h-5 w-5" />
@@ -368,7 +373,7 @@ function Footer() {
   );
 }
 
-export function Layout({ children }: { children: ReactNode }) {
+export function Layout({ children }: { children: ReactNode }): React.JSX.Element  {
   const { t } = useI18n();
   const [location] = useLocation();
   const search = useSearch();
@@ -376,23 +381,27 @@ export function Layout({ children }: { children: ReactNode }) {
   const previousRoute = useRef(routeKey);
   const [sparkleRoute, setSparkleRoute] = useState<string | null>(null);
 
-  useEffect(() => { window.scrollTo(0, 0); }, [location]);
+  useEffect((): void  => { window.scrollTo(0, 0); }, [location]);
   useEffect(() => {
-    if (previousRoute.current === routeKey) return;
+    if (previousRoute.current === routeKey) {return () => {
+        /* No listener was registered. */
+      };}
     previousRoute.current = routeKey;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setSparkleRoute(null);
-      return;
+      return () => {
+        /* No listener was registered. */
+      };
     }
     setSparkleRoute(routeKey);
-    const timeout = window.setTimeout(() => setSparkleRoute(null), 760);
-    return () => window.clearTimeout(timeout);
+    const timeout = window.setTimeout((): void  =>{  setSparkleRoute(null); }, 760);
+    return (): void  =>{  window.clearTimeout(timeout); };
   }, [routeKey]);
   return (
     <MotionConfig reducedMotion="user">
     <div className="flex min-h-[100dvh] flex-col overflow-x-clip">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-primary focus:px-4 focus:py-2">{t.header.skip}</a>
-      {sparkleRoute && (
+      {((sparkleRoute) !== null && (sparkleRoute) !== "") && (
         <div key={sparkleRoute} aria-hidden="true" className="route-transition-sparkles pointer-events-none fixed inset-0 z-[60] overflow-hidden">
           {[
             { left: "8%", top: "24%", size: 15, delay: 0, color: "#f3a7bf" },

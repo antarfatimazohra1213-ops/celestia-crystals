@@ -1,10 +1,10 @@
 import type { Lang } from "@/lib/i18n";
 
-const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+const BASE = import.meta.env.BASE_URL.replace(/\/$/u, "");
 
-/** Prefix app-relative /images or /api URLs with the deployment base path. */
+/* Prefix app-relative /images or /api URLs with the deployment base path. */
 export function bannerAssetUrl(url: string): string {
-  if (url.startsWith("/") && !url.startsWith("//")) return `${BASE}${url}`;
+  if (url.startsWith("/") && !url.startsWith("//")) {return `${BASE}${url}`;}
   return url;
 }
 
@@ -12,13 +12,15 @@ export type BannerTarget = { kind: "internal"; href: string } | { kind: "externa
 
 export function bannerTarget(destination: string | null | undefined): BannerTarget {
   const d = destination?.trim();
-  if (!d) return null;
-  if (/[\u0000-\u0020\u007f\\]/.test(d)) return null;
-  if (d.startsWith("/") && !d.startsWith("//")) return { kind: "internal", href: d };
+  if (!((d) !== undefined && (d) !== "")) {return null;}
+  if (Array.from(d).some((char) => (char.codePointAt(0) ?? 0) <= 32 || char.codePointAt(0) === 127 || char === "\\")) {return null;}
+  if (d.startsWith("/") && !d.startsWith("//")) {return { kind: "internal", href: d };}
   try {
     const u = new URL(d);
-    if (u.protocol === "https:" && !u.username && !u.password) return { kind: "external", href: u.toString() };
-  } catch { /* invalid */ }
+    if (u.protocol === "https:" && !u.username && !u.password) {return { kind: "external", href: u.toString() };}
+  } catch {
+    /* invalid */
+  }
   return null;
 }
 
@@ -29,8 +31,8 @@ export const BANNER_TEXT = {
     builtinBody: "Top up safely with your player ID, then follow your order from request to delivery.",
     cta: "Top up now",
     open: "Open",
-    slide: (i: number, n: number) => `Slide ${i} of ${n}`,
-    goTo: (i: number) => `Show slide ${i}`,
+    slide: (i: number, n: number): string  => `Slide ${i} of ${n}`,
+    goTo: (i: number): string  => `Show slide ${i}`,
     pause: "Pause slideshow",
     play: "Play slideshow",
     prev: "Previous slide",
@@ -42,14 +44,14 @@ export const BANNER_TEXT = {
     builtinBody: "اشحن بأمان باستخدام معرّف اللاعب، وتابع طلبك من الإرسال حتى التسليم.",
     cta: "اشحن الآن",
     open: "فتح",
-    slide: (i: number, n: number) => `الشريحة ${i} من ${n}`,
-    goTo: (i: number) => `عرض الشريحة ${i}`,
+    slide: (i: number, n: number): string  => `الشريحة ${i} من ${n}`,
+    goTo: (i: number): string  => `عرض الشريحة ${i}`,
     pause: "إيقاف العرض مؤقتًا",
     play: "تشغيل العرض",
     prev: "الشريحة السابقة",
     next: "الشريحة التالية",
   },
-} satisfies Record<Lang, unknown>;
+} satisfies Record<Lang, { [key: string]: string | ((first: number, second: number) => string) | ((value: number) => string) }>;
 
 export const ADMIN_BANNER_TEXT = {
   en: {
@@ -99,7 +101,7 @@ export const ADMIN_BANNER_TEXT = {
     updated: "Visibility updated.",
     failed: "Something went wrong. Please try again.",
     noLink: "No link",
-    position: (n: number) => `#${n}`,
+    position: (n: number): string  => `#${n}`,
   },
   ar: {
     title: "لافتات ترويجية",
@@ -148,6 +150,6 @@ export const ADMIN_BANNER_TEXT = {
     updated: "تم تحديث الظهور.",
     failed: "حدث خطأ. يرجى المحاولة مرة أخرى.",
     noLink: "بدون رابط",
-    position: (n: number) => `#${n}`,
+    position: (n: number): string  => `#${n}`,
   },
-} satisfies Record<Lang, unknown>;
+} satisfies Record<Lang, { [key: string]: string | ((first: number, second: number) => string) | ((value: number) => string) }>;

@@ -1,9 +1,9 @@
 import { Plus } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
-export function FaqList({ limit }: { limit?: number }) {
+export function FaqList({ limit }: { limit?: number }): React.JSX.Element  {
   const { t } = useI18n();
-  const items = limit ? t.faq.items.slice(0, limit) : t.faq.items;
+  const items = ((limit) !== undefined && (limit) !== 0) ? t.faq.items.slice(0, limit) : t.faq.items;
   return (
     <div className="space-y-3">
       {items.map((f, i) => (

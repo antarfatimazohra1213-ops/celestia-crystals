@@ -1,76 +1,28 @@
-import { supabase } from "@/integrations/supabase/client";
+import { z } from "zod";
+import { apiRequest } from "@/lib/api-client/transport";
 
-export type ReviewStatus = "pending" | "approved" | "rejected";
+const reviewStatus = z.enum(["pending", "approved", "rejected"]);
+const publicReview = z.object({ id: z.string(), rating: z.number(), comment: z.string(), name: z.string().nullable(), createdAt: z.string() });
+const adminReview = publicReview.extend({ orderReference: z.string().nullable(), status: reviewStatus });
+const publicReviews = z.object({ averageRating: z.number(), totalApproved: z.number(), reviews: z.array(publicReview) });
+export type ReviewStatus = z.output<typeof reviewStatus>;
+export type PublicReview = z.output<typeof publicReview>;
+export type AdminReview = z.output<typeof adminReview>;
+export type PublicReviewsResponse = z.output<typeof publicReviews>;
+type ReviewInput = { rating: number; comment: string; name: string; website: string };
 
-export type PublicReview = {
-  id: string;
-  rating: number;
-  comment: string;
-  name: string | null;
-  createdAt: string;
-};
-
-export type AdminReview = PublicReview & {
-  orderReference: string | null;
-  status: ReviewStatus;
-};
-
-export type PublicReviewsResponse = {
-  averageRating: number;
-  totalApproved: number;
-  reviews: PublicReview[];
-};
-
-async function jsonRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const { data: sessionData } = await supabase.auth.getSession();
-  const token = sessionData.session?.access_token;
-  const response = await fetch(path, {
-    credentials: "same-origin",
-    ...init,
-    headers: {
-      ...(init?.body ? { "Content-Type": "application/json" } : {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...init?.headers,
-    },
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const code = typeof data.error === "string" ? data.error : "request_failed";
-    throw new Error(code);
-  }
-  return data as T;
+export function getPublicReviews(): Promise<PublicReviewsResponse> {
+  return apiRequest("/api/reviews", publicReviews);
 }
-
-export function getPublicReviews() {
-  return jsonRequest<PublicReviewsResponse>("/api/reviews", { cache: "no-store" });
+export function submitCustomerReview(input: ReviewInput): Promise<{ status: "pending" }> {
+  return apiRequest("/api/reviews", z.object({ status: z.literal("pending") }), { method: "POST", body: JSON.stringify(input) });
 }
-
-export function submitCustomerReview(input: {
-  rating: number;
-  comment: string;
-  name: string;
-  website: string;
-}) {
-  return jsonRequest<{ status: "pending" }>("/api/reviews", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
+export function getAdminReviews(status: ReviewStatus): Promise<{ reviews: Array<AdminReview> }> {
+  return apiRequest(`/api/admin/reviews?status=${encodeURIComponent(status)}`, z.object({ reviews: z.array(adminReview) }));
 }
-
-export function getAdminReviews(status: ReviewStatus) {
-  return jsonRequest<{ reviews: AdminReview[] }>(
-    `/api/admin/reviews?status=${encodeURIComponent(status)}`,
-  );
+export function moderateReview(id: string, action: "approve" | "reject"): Promise<{ status: ReviewStatus }> {
+  return apiRequest(`/api/admin/reviews/${id}/${action}`, z.object({ status: reviewStatus }), { method: "POST" });
 }
-
-export function moderateReview(id: string, action: "approve" | "reject") {
-  return jsonRequest<{ status: ReviewStatus }>(`/api/admin/reviews/${id}/${action}`, {
-    method: "POST",
-  });
-}
-
-export function deletePublishedReview(id: string) {
-  return jsonRequest<{ status: "deleted" }>(`/api/admin/reviews/${id}`, {
-    method: "DELETE",
-  });
+export function deletePublishedReview(id: string): Promise<{ status: "deleted" }> {
+  return apiRequest(`/api/admin/reviews/${id}`, z.object({ status: z.literal("deleted") }), { method: "DELETE" });
 }

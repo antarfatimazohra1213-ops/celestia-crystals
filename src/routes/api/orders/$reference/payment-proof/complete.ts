@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CompleteCustomerOrderProofUploadHeader, CompleteCustomerOrderProofUploadParams } from "@/lib/api-zod";
+import { CompleteCustomerOrderProofUploadHeader, CompleteCustomerOrderProofUploadParams } from "@/lib/api-zod/generated/api";
 
 export const Route = createFileRoute("/api/orders/$reference/payment-proof/complete")({
   server: {

@@ -7,7 +7,7 @@ import { useI18n } from "@/lib/i18n";
 import { amountLabel, usePageMeta } from "@/lib/format";
 import { PageHead } from "@/components/shop/page-head";
 
-export default function Offers() {
+export default function Offers(): React.JSX.Element  {
   const { t, l, lang } = useI18n();
   usePageMeta(t.meta.offersTitle, t.meta.offersDesc, t.meta.suffix);
   return (
@@ -28,7 +28,7 @@ export default function Offers() {
           <div className="grid gap-4 sm:grid-cols-2">
             {OFFERS.map((o) => {
               const g = getGame(o.gameSlug); const p = g && getPackage(g, o.packageId);
-              if (!g || !p) return null;
+              if (!g || !p) {return null;}
               return (
                 <Link key={`${o.gameSlug}-${o.packageId}`} href={`/game/${g.slug}`} className="soft-card flex items-center gap-4 rounded-[1.6rem] p-3">
                   <img src={img(g.image)} alt="" className="h-24 w-20 rounded-2xl object-cover" />

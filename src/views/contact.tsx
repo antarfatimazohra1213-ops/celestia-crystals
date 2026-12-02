@@ -3,7 +3,7 @@ import { usePageMeta } from "@/lib/format";
 import { PageHead } from "@/components/shop/page-head";
 import { SocialCards } from "@/components/shop/social";
 
-export default function Contact() {
+export default function Contact(): React.JSX.Element  {
   const { t } = useI18n();
   usePageMeta(t.meta.contactTitle, t.meta.contactDesc, t.meta.suffix);
   return (

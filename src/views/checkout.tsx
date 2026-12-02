@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { z } from "zod";
+import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent, SubmitEvent } from 'react';
 import { Link, useLocation } from "@/lib/router-compat";
 import { Copy, FileText, ShieldCheck, Upload, X } from "lucide-react";
 import {
@@ -7,20 +9,18 @@ import {
   requestCustomerOrderProofUpload,
   useGetOrderPaymentMethods,
 } from "@/lib/api-client";
-import { useCart, type ResolvedLine } from "@/lib/cart";
-import { useI18n, type Lang } from "@/lib/i18n";
+import { useCart } from '@/lib/cart';
+import type { ResolvedLine } from '@/lib/cart';
+import { useI18n } from '@/lib/i18n';
+import type { Lang } from '@/lib/i18n';
 import type { Dict } from "@/lib/dict";
 import { amountLabel, formatDZD, normalizeDzPhone, priceLabel, usePageMeta } from "@/lib/format";
 import { PageHead } from "@/components/shop/page-head";
 import { TotalsList } from "@/components/shop/totals";
 import { EmptyState } from "./cart";
 import { img } from "@/config";
-import {
-  buildCustomerOrderInput,
-  buildOrderTrackingPath,
-  ORDER_PAYMENT_METHODS,
-  type OrderPaymentMethod,
-} from "@/lib/order-request";
+import { buildCustomerOrderInput, buildOrderTrackingPath, ORDER_PAYMENT_METHODS } from '@/lib/order-request';
+import type { OrderPaymentMethod } from '@/lib/order-request';
 import { saveOrderTrackingLink } from "@/lib/order-tracking";
 import {
   getPlayerIdRule,
@@ -33,27 +33,29 @@ import {
 
 type Fields = { name: string; phone: string; note: string; paymentTime: string };
 type Acct = { id: string; server: string; platform: string };
-type Errors = Record<string, string | undefined>;
+interface Errors { [field: string]: string | undefined }
+type PreparedCheckout = { errors: Errors; message?: string };
+type CopyFeedback = { invalidate(): void; copy(message: string, writeText: (value: string) => Promise<void>): Promise<"ok" | "err"> };
 type CreatedRequest = { reference: string; trackingPath: string; trackingToken: string; proofUploaded: boolean };
 
 const MAX_RECEIPT_BYTES = 10 * 1024 * 1024;
 const BARIDIMOB_RECEIPT_EMAIL = "celestia.crystals00@gmail.com";
-const RECEIPT_MIME_EXTENSIONS: Record<string, string[]> = {
+const RECEIPT_MIME_EXTENSIONS = new Map<string, Array<string>>(Object.entries({
   "image/jpeg": [".jpg", ".jpeg"],
   "image/png": [".png"],
   "image/webp": [".webp"],
   "application/pdf": [".pdf"],
-};
+} satisfies Record<string, Array<string>>));
 
 export function validateReceiptFile(file: Pick<File, "name" | "size" | "type">): "unsupported" | "too_large" | null {
-  const extension = file.name.toLowerCase().match(/\.[^.]+$/)?.[0] ?? "";
-  if (!RECEIPT_MIME_EXTENSIONS[file.type]?.includes(extension)) return "unsupported";
-  if (file.size <= 0 || file.size > MAX_RECEIPT_BYTES) return "too_large";
+  const extension = file.name.toLowerCase().match(/\.[^.]+$/u)?.[0] ?? "";
+  if (!((RECEIPT_MIME_EXTENSIONS.get(file.type)?.includes(extension)) !== undefined && (RECEIPT_MIME_EXTENSIONS.get(file.type)?.includes(extension)) === true)) {return "unsupported";}
+  if (file.size <= 0 || file.size > MAX_RECEIPT_BYTES) {return "too_large";}
   return null;
 }
 
 export function createTemporaryOrderReference(random = Math.random): string {
-  return `DRAFT-${Math.floor(random() * 0xffffffff).toString(16).padStart(8, "0").toUpperCase()}`;
+  return `DRAFT-${Math.floor(random() * 0xff_ff_ff_ff).toString(16).padStart(8, "0").toUpperCase()}`;
 }
 
 export function createCheckoutEditHandler<T>(
@@ -66,7 +68,7 @@ export function createCheckoutEditHandler<T>(
   };
 }
 
-export function checkoutCartSignature(lines: ResolvedLine[], lang: Lang): string {
+export function checkoutCartSignature(lines: Array<ResolvedLine>, lang: Lang): string {
   return JSON.stringify([
     lang,
     lines.map((line) => [line.key, line.pkg.id, line.qty, line.unit, line.lineTotal]),
@@ -78,17 +80,17 @@ export function invalidateCheckoutForCartChange(
   nextSignature: string,
   invalidate: () => void,
 ): boolean {
-  if (previousSignature === nextSignature) return false;
+  if (previousSignature === nextSignature) {return false;}
   invalidate();
   return true;
 }
 
 const inputCls = "mt-1.5 h-12 w-full rounded-2xl border bg-card px-4 text-base outline-none transition focus:border-[hsl(var(--rose))] md:text-sm";
-const SECRET = /password|passcode|mot de passe|otp|token|كلمة (?:ال)?(?:مرور|سر)|رمز التحقق/i;
+const SECRET = /password|passcode|mot de passe|otp|token|كلمة (?:ال)?(?:مرور|سر)|رمز التحقق/iu;
 
 function validate(
   f: Fields,
-  lines: ResolvedLine[],
+  lines: Array<ResolvedLine>,
   acct: Record<string, Acct>,
   t: Dict,
   lang: Lang,
@@ -96,20 +98,20 @@ function validate(
 ): Errors {
   const e: Errors = {};
   const customerName = f.name.trim();
-  if (SECRET.test(customerName)) e["name"] = t.checkout.errNameSecret;
-  else if (customerName.length < 2 || customerName.length > 80) e["name"] = t.checkout.errName;
-  if (!paymentMethod) e["paymentMethod"] = t.checkout.errPaymentMethod;
-  if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(f.paymentTime)) e["paymentTime"] = t.checkout.errPaymentTime;
-  if (f.phone.trim() && !normalizeDzPhone(f.phone)) e["phone"] = t.checkout.errPhone;
+  if (SECRET.test(customerName)) {e["name"] = t.checkout.errNameSecret;}
+  else if (customerName.length < 2 || customerName.length > 80) {e["name"] = t.checkout.errName;}
+  if (!paymentMethod) {e["paymentMethod"] = t.checkout.errPaymentMethod;}
+  if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/u.test(f.paymentTime)) {e["paymentTime"] = t.checkout.errPaymentTime;}
+  if (f.phone.trim() && !((normalizeDzPhone(f.phone)) !== null && (normalizeDzPhone(f.phone)) !== "")) {e["phone"] = t.checkout.errPhone;}
   lines.forEach((l, i) => {
     const a = acct[l.key] ?? { id: "", server: "", platform: "" };
-    if (!a.id.trim()) e[`id-${i}`] = t.checkout.errId(l.game.accountLabel[lang]);
-    else if (SECRET.test(a.id)) e[`id-${i}`] = t.checkout.errSecret;
+    if (!a.id.trim()) {e[`id-${i}`] = t.checkout.errId(l.game.accountLabel[lang]);}
+    else if (SECRET.test(a.id)) {e[`id-${i}`] = t.checkout.errSecret;}
     else if (!isPlayerIdValid(l.game.slug, a.id)) {
       const rule = getPlayerIdRule(l.game.slug);
       e[`id-${i}`] = t.checkout.errIdFormat(rule.format[lang]);
     }
-    if (l.game.server && !a.server.trim()) e[`server-${i}`] = t.checkout.errServer(l.game.server.label[lang]);
+    if (l.game.server && !a.server.trim()) {e[`server-${i}`] = t.checkout.errServer(l.game.server.label[lang]);}
     else if (l.game.server && !isServerValueValid(l.game.slug, l.game.server, a.server)) {
       e[`server-${i}`] = l.game.server.kind === "select"
         ? t.checkout.errServer(l.game.server.label[lang])
@@ -119,17 +121,17 @@ function validate(
       e[`platform-${i}`] = t.checkout.errServer(l.game.platform.label[lang]);
     }
   });
-  if (SECRET.test(f.note)) e["note"] = t.checkout.errNote;
+  if (SECRET.test(f.note)) {e["note"] = t.checkout.errNote;}
   return e;
 }
 
 function fieldDisplay(gameSlug: string, s: NonNullable<ResolvedLine["game"]["server"]>, value: string, lang: Lang) {
-  if (s?.kind === "select") return s.options.find((o) => o.value === value)?.label[lang] ?? value;
+  if (s?.kind === "select") {return s.options.find((o) => o.value === value)?.label[lang] ?? value;}
   return normalizeServerValue(gameSlug, s, value);
 }
 
 export function buildMessage(
-  lines: ResolvedLine[],
+  lines: Array<ResolvedLine>,
   f: Fields,
   acct: Record<string, Acct>,
   totals: { known: number; unpriced: number; total: number | null },
@@ -138,40 +140,37 @@ export function buildMessage(
   reference?: string,
   paymentMethod?: OrderPaymentMethod,
   receiptName?: string,
-) {
+): string  {
   const m = t.checkout.msg;
   const out = [m.hello];
-  if (reference) out.push("", `${m.orderId}: ${reference}${reference.startsWith("DRAFT-") ? ` ${t.checkout.temporaryReference}` : ""}`);
-  out.push(`${m.channel}: ${m.websiteChannel}`);
-  out.push("");
+  if (((reference) !== undefined && (reference) !== "")) {out.push("", `${m.orderId}: ${reference}${reference.startsWith("DRAFT-") ? ` ${t.checkout.temporaryReference}` : ""}`);}
+  out.push(`${m.channel}: ${m.websiteChannel}`, "");
   lines.forEach((l, i) => {
     const a = acct[l.key] ?? { id: "", server: "", platform: "" };
-    out.push(`${i + 1}. ${lang === "ar" ? l.game.nameAr ?? l.game.name : l.game.name} — ${amountLabel(l.game, l.pkg, lang)}`);
-    out.push(`   ${m.qty}: ${l.qty} | ${m.unit}: ${priceLabel(l.unit, lang)} | ${m.line}: ${l.lineTotal === null ? t.price.onRequest : formatDZD(l.lineTotal, lang)}`);
-    out.push(`   ${m.uid}: ${normalizePlayerId(l.game.slug, a.id)}`);
-    if (l.game.server) out.push(`   ${l.game.server.label[lang]}: ${fieldDisplay(l.game.slug, l.game.server, a.server, lang)}`);
-    if (l.game.platform) out.push(`   ${l.game.platform.label[lang]}: ${fieldDisplay(l.game.slug, l.game.platform, a.platform, lang)}`);
+    out.push(`${i + 1}. ${lang === "ar" ? l.game.nameAr ?? l.game.name : l.game.name} — ${amountLabel(l.game, l.pkg, lang)}`, `   ${m.qty}: ${l.qty} | ${m.unit}: ${priceLabel(l.unit, lang)} | ${m.line}: ${l.lineTotal === null ? t.price.onRequest : formatDZD(l.lineTotal, lang)}`, `   ${m.uid}: ${normalizePlayerId(l.game.slug, a.id)}`);
+    if (l.game.server) {out.push(`   ${l.game.server.label[lang]}: ${fieldDisplay(l.game.slug, l.game.server, a.server, lang)}`);}
+    if (l.game.platform) {out.push(`   ${l.game.platform.label[lang]}: ${fieldDisplay(l.game.slug, l.game.platform, a.platform, lang)}`);}
     out.push("");
   });
-  if (paymentMethod) out.push(`${m.paymentMethod}: ${t.checkout.paymentOptions[paymentMethod]}`);
+  if (paymentMethod) {out.push(`${m.paymentMethod}: ${t.checkout.paymentOptions[paymentMethod]}`);}
   out.push(`${m.paymentTime}: ${f.paymentTime}`);
-  if (receiptName) out.push(`${m.paymentReceipt}: ${receiptName}`);
+  if (((receiptName) !== undefined && (receiptName) !== "")) {out.push(`${m.paymentReceipt}: ${receiptName}`);}
   out.push("");
   if (totals.unpriced > 0) {
-    if (totals.known > 0) out.push(`${m.known}: ${formatDZD(totals.known, lang)}`);
+    if (totals.known > 0) {out.push(`${m.known}: ${formatDZD(totals.known, lang)}`);}
     out.push(m.unpriced(totals.unpriced), `${m.total}: ${m.tbc}`);
-  } else if (totals.total !== null) out.push(`${m.total}: ${formatDZD(totals.total, lang)}`);
+  } else if (totals.total !== null) {out.push(`${m.total}: ${formatDZD(totals.total, lang)}`);}
   out.push(m.status, "", `${m.customerInfo}:`, `${m.name}: ${f.name.trim()}`);
   const phone = normalizeDzPhone(f.phone);
-  if (phone) out.push(`${m.phone}: ${phone}`);
-  if (f.note.trim()) out.push(`${m.notes}: ${f.note.trim()}`);
+  if (((phone) !== null && (phone) !== "")) {out.push(`${m.phone}: ${phone}`);}
+  if (f.note.trim()) {out.push(`${m.notes}: ${f.note.trim()}`);}
   out.push("", m.outro);
   return out.join("\n");
 }
 
 export function prepareCheckout(
   f: Fields,
-  lines: ResolvedLine[],
+  lines: Array<ResolvedLine>,
   acct: Record<string, Acct>,
   totals: { known: number; unpriced: number; total: number | null },
   t: Dict,
@@ -179,25 +178,13 @@ export function prepareCheckout(
   paymentMethod: OrderPaymentMethod | "" = "",
   reference?: string,
   receiptName?: string,
-): { errors: Errors; message?: string } {
+): PreparedCheckout {
   const errors = validate(f, lines, acct, t, lang, paymentMethod);
-  if (Object.values(errors).some(Boolean)) return { errors };
+  if (Object.values(errors).some(Boolean)) {return { errors };}
   return { errors, message: buildMessage(lines, f, acct, totals, t, lang, reference, paymentMethod || undefined, receiptName) };
 }
 
-function apiErrorStatus(error: unknown): number {
-  if (error && typeof error === "object" && "status" in error) return Number(error.status) || 0;
-  return 0;
-}
-
-function apiErrorCode(error: unknown): string {
-  if (!error || typeof error !== "object" || !("data" in error)) return "";
-  const data = error.data;
-  return data && typeof data === "object" && "error" in data && typeof data.error === "string"
-    ? data.error
-    : "";
-}
-
+const apiFailure = z.object({ status: z.number().default(0), data: z.object({ error: z.string() }).optional() });
 export async function copyCheckoutMessage(
   message: string,
   writeText: (value: string) => Promise<void>,
@@ -213,7 +200,7 @@ export async function copyCheckoutMessage(
 export function createCheckoutCopyFeedback(
   setCopy: (result: "idle" | "ok" | "err") => void,
   scheduleReset: (callback: () => void) => void = (callback) => window.setTimeout(callback, 2500),
-) {
+): CopyFeedback  {
   let latestAttempt = 0;
 
   return {
@@ -223,12 +210,12 @@ export function createCheckoutCopyFeedback(
     async copy(message: string, writeText: (value: string) => Promise<void>) {
       const attempt = ++latestAttempt;
       const result = await copyCheckoutMessage(message, writeText);
-      if (attempt !== latestAttempt) return result;
+      if (attempt !== latestAttempt) {return result;}
 
       setCopy(result);
       if (result === "ok") {
-        scheduleReset(() => {
-          if (attempt === latestAttempt) setCopy("idle");
+        scheduleReset((): void  => {
+          if (attempt === latestAttempt) {setCopy("idle");}
         });
       }
       return result;
@@ -236,7 +223,7 @@ export function createCheckoutCopyFeedback(
   };
 }
 
-export default function Checkout() {
+export default function Checkout(): React.JSX.Element  {
   const { t, lang } = useI18n();
   const [, setLocation] = useLocation();
   usePageMeta(t.meta.checkoutTitle, t.meta.checkoutDesc, t.meta.suffix);
@@ -253,7 +240,7 @@ export default function Checkout() {
   const [copy, setCopy] = useState<"idle" | "ok" | "err">("idle");
   const [paymentCopy, setPaymentCopy] = useState<"idle" | "ok" | "err">("idle");
   const copyFeedback = useRef<ReturnType<typeof createCheckoutCopyFeedback> | null>(null);
-  if (!copyFeedback.current) copyFeedback.current = createCheckoutCopyFeedback(setCopy);
+  copyFeedback.current ??= createCheckoutCopyFeedback(setCopy);
   const [tracking, setTracking] = useState<CreatedRequest | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionError, setSubmissionError] = useState("");
@@ -269,32 +256,33 @@ export default function Checkout() {
   const sig = checkoutCartSignature(lines, lang);
   const firstSig = useRef(sig);
   const requestRevision = useRef(0);
-  useEffect(() => {
-    const changed = invalidateCheckoutForCartChange(firstSig.current, sig, () => {
+  useEffect((): void  => {
+    const changed = invalidateCheckoutForCartChange(firstSig.current, sig, (): void  => {
       requestRevision.current += 1;
       copyFeedback.current?.invalidate();
       setMessage(null);
       setCopy("idle");
     });
-    if (!changed) return;
+    if (!changed) {return;}
     firstSig.current = sig;
     setTouched({});
     // Re-localize visible errors without wiping user input.
     setErrors((prev) => (Object.values(prev).some(Boolean) ? validate(f, lines, acct, t, lang, paymentMethod) : prev));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sig]);
+  }, [sig, f, lines, acct, t, lang, paymentMethod]);
 
   useEffect(() => {
     if (!receipt || !receipt.type.startsWith("image/")) {
       setReceiptPreview("");
-      return;
+      return () => {
+        /* No listener was registered. */
+      };
     }
     const previewUrl = URL.createObjectURL(receipt);
     setReceiptPreview(previewUrl);
-    return () => URL.revokeObjectURL(previewUrl);
+    return (): void  =>{  URL.revokeObjectURL(previewUrl); };
   }, [receipt]);
 
-  const invalidate = () => {
+  const invalidate = (): void  => {
     requestRevision.current += 1;
     copyFeedback.current?.invalidate();
     setMessage(null);
@@ -302,25 +290,25 @@ export default function Checkout() {
     setCopy("idle");
     setPaymentCopy("idle");
   };
-  const touch = (k: string) => { if (errors[k]) setErrors((p) => ({ ...p, [k]: undefined })); invalidate(); };
-  const blur = (k: string) => setTouched((p) => ({ ...p, [k]: true }));
-  const choosePaymentMethod = (method: OrderPaymentMethod) => {
+  const touch = (k: string): void  => { if (((errors[k]) !== undefined && (errors[k]) !== "")) {setErrors((p) => ({ ...p, [k]: undefined }));} invalidate(); };
+  const blur = (k: string): void  =>{  setTouched((p) => ({ ...p, [k]: true })); };
+  const choosePaymentMethod = (method: OrderPaymentMethod): void  => {
     setPaymentMethod(method);
     setErrors((previous) => ({ ...previous, paymentMethod: undefined }));
     invalidate();
   };
   const set = (k: keyof Fields) => {
-    const edit = createCheckoutEditHandler((value: string) => setF((p) => ({ ...p, [k]: value })), () => touch(k));
-    return (e: { target: { value: string } }) => edit(e.target.value);
+    const edit = createCheckoutEditHandler((value: string): void  =>{  setF((p) => ({ ...p, [k]: value })); }, (): void  =>{  touch(k); });
+    return (e: { target: { value: string } }): void  =>{  edit(e.target.value); };
   };
   const setA = (key: string, i: number, k: keyof Acct) => {
-    const edit = createCheckoutEditHandler((value: string) => {
+    const edit = createCheckoutEditHandler((value: string): void  => {
       setAcct((p) => ({ ...p, [key]: { ...(p[key] ?? { id: "", server: "", platform: "" }), [k]: value } }));
-    }, () => touch(`${k}-${i}`));
-    return (e: { target: { value: string } }) => edit(e.target.value);
+    }, (): void  =>{  touch(`${k}-${i}`); });
+    return (e: { target: { value: string } }): void  =>{  edit(e.target.value); };
   };
 
-  const copyPaymentDetails = async (value: string) => {
+  const copyPaymentDetails = async (value: string): Promise<void>  => {
     try {
       await navigator.clipboard.writeText(value);
       setPaymentCopy("ok");
@@ -329,10 +317,10 @@ export default function Checkout() {
     }
   };
 
-  const uploadReceiptForOrder = async (order: CreatedRequest, file: File) => {
+  const uploadReceiptForOrder = async (order: CreatedRequest, file: File): Promise<void>  => {
     const upload = await requestCustomerOrderProofUpload(
       order.reference,
-      { name: file.name, size: file.size, contentType: file.type as "image/jpeg" | "image/png" | "image/webp" | "application/pdf" },
+      { name: file.name, size: file.size, contentType: z.enum(["image/jpeg", "image/png", "image/webp", "application/pdf"]).parse(file.type) },
       { headers: { "X-Order-Access-Token": order.trackingToken }, cache: "no-store" },
     );
     const uploaded = await fetch(upload.uploadURL, {
@@ -340,14 +328,14 @@ export default function Checkout() {
       headers: { "Content-Type": file.type },
       body: file,
     });
-    if (!uploaded.ok) throw new Error("receipt_upload_failed");
+    if (!uploaded.ok) {throw new Error("receipt_upload_failed");}
     await completeCustomerOrderProofUpload(order.reference, {
       headers: { "X-Order-Access-Token": order.trackingToken },
       cache: "no-store",
     });
   };
 
-  const copyDraftMessage = async () => {
+  const copyDraftMessage = async (): Promise<void>  => {
     const result = prepareCheckout(
       f,
       lines,
@@ -360,18 +348,18 @@ export default function Checkout() {
       receipt?.name,
     );
     setErrors(result.errors);
-    const first = Object.keys(result.errors).find((key) => result.errors[key]);
-    if (first) {
-      document.getElementById(`co-${first}`)?.focus();
+    const first = Object.keys(result.errors).find((key) => result.errors[key] !== undefined && result.errors[key] !== "");
+    if (((first) !== undefined && (first) !== "")) {
+      document.querySelector<HTMLElement>(`#co-${CSS.escape(first)}`)?.focus();
       return;
     }
-    if (!result.message) return;
+    if (!((result.message) !== undefined && (result.message) !== "")) {return;}
     setMessage(result.message);
     await copyFeedback.current?.copy(result.message, (value) => navigator.clipboard.writeText(value));
   };
 
-  const submitOrder = async () => {
-    if (submitInFlight.current || isSubmitting) return;
+  const submitOrder = async (): Promise<void>  => {
+    if (submitInFlight.current || isSubmitting) {return;}
     setSubmissionError("");
     if (tracking) {
       if (!receipt || tracking.proofUploaded) {
@@ -404,9 +392,9 @@ export default function Checkout() {
       receipt?.name,
     );
     setErrors(result.errors);
-    const first = Object.keys(result.errors).find((k) => result.errors[k]);
-    if (first) { document.getElementById(`co-${first}`)?.focus(); return; }
-    if (!paymentMethod) return;
+    const first = Object.keys(result.errors).find((k) => result.errors[k] !== undefined && result.errors[k] !== "");
+    if (((first) !== undefined && (first) !== "")) { document.querySelector<HTMLElement>(`#co-${CSS.escape(first)}`)?.focus(); return; }
+    if (!paymentMethod) {return;}
 
     submitInFlight.current = true;
     setIsSubmitting(true);
@@ -441,12 +429,12 @@ export default function Checkout() {
         setTracking(savedOrder);
       }
       setLocation(trackingPath);
-    } catch (cause) {
+    } catch (error) {
       if (savedOrder) {
         setSubmissionError(t.checkout.receiptUploadFailed);
       } else {
         setSubmissionError(
-          apiErrorStatus(cause) === 429 || apiErrorCode(cause) === "too_many_orders"
+          (apiFailure.safeParse(error).data?.status ?? 0) === 429 || (apiFailure.safeParse(error).data?.data?.error ?? "") === "too_many_orders"
             ? t.orders.rateLimitError
             : t.orders.createError,
         );
@@ -457,15 +445,15 @@ export default function Checkout() {
     }
   };
 
-  const submit = (e: FormEvent) => {
+  const submit = (e: SubmitEvent): void  => {
     e.preventDefault();
     void submitOrder();
   };
 
-  const chooseReceipt = (event: ChangeEvent<HTMLInputElement>) => {
+  const chooseReceipt = (event: ChangeEvent<HTMLInputElement>): void  => {
     const file = event.currentTarget.files?.[0] ?? null;
     event.currentTarget.value = "";
-    if (!file) return;
+    if (!file) {return;}
     const invalid = validateReceiptFile(file);
     if (invalid) {
       setReceiptError(invalid === "too_large" ? t.checkout.receiptTooLarge : t.checkout.receiptUnsupported);
@@ -476,21 +464,21 @@ export default function Checkout() {
     invalidate();
   };
 
-  const removeReceipt = () => {
+  const removeReceipt = (): void  => {
     setReceipt(null);
     setReceiptPreview("");
     setReceiptError("");
     invalidate();
   };
 
-  if (lines.length === 0) return <EmptyState title={t.checkout.empty} body={t.checkout.emptyBody} cta={t.cart.browse} testId="empty-checkout" />;
+  if (lines.length === 0) {return <EmptyState title={t.checkout.empty} body={t.checkout.emptyBody} cta={t.cart.browse} testId="empty-checkout" />;}
 
   const ctl = (k: string, extra = "") => ({
-    id: `co-${k}`, "aria-invalid": !!errors[k], "aria-describedby": errors[k] ? `co-${k}-err` : undefined,
-    "data-testid": `input-${k}`, className: `${inputCls} ${errors[k] ? "border-destructive" : "border-input"} ${extra}`,
+    id: `co-${k}`, "aria-invalid": ((errors[k]) !== undefined && (errors[k]) !== ""), "aria-describedby": ((errors[k]) !== undefined && (errors[k]) !== "") ? `co-${k}-err` : undefined,
+    "data-testid": `input-${k}`, className: `${inputCls} ${((errors[k]) !== undefined && (errors[k]) !== "") ? "border-destructive" : "border-input"} ${extra}`,
     disabled: isSubmitting || Boolean(tracking),
   });
-  const err = (k: string) => errors[k] && <p id={`co-${k}-err`} role="alert" className="mt-1.5 text-xs font-semibold text-destructive">{errors[k]}</p>;
+  const err = (k: string) => ((errors[k]) !== undefined && (errors[k]) !== "") && <p id={`co-${k}-err`} role="alert" className="mt-1.5 text-xs font-semibold text-destructive">{errors[k]}</p>;
   const hasErr = Object.values(errors).some(Boolean);
 
   return (
@@ -512,10 +500,10 @@ export default function Checkout() {
                   maxLength={80}
                   required
                   placeholder={t.checkout.namePh}
-                  aria-describedby={`co-name-hint${errors["name"] ? " co-name-err" : ""}`}
+                  aria-describedby={`co-name-hint${((errors["name"]) !== undefined && (errors["name"]) !== "") ? " co-name-err" : ""}`}
                   value={f.name}
                   onChange={set("name")}
-                  onBlur={() => blur("name")}
+                  onBlur={(): void  =>{  blur("name"); }}
                 />
                 <p id="co-name-hint" className="mt-1 text-xs text-muted-foreground">{t.checkout.nameHint}</p>
                 {err("name")}
@@ -543,7 +531,7 @@ export default function Checkout() {
             </label>
           </fieldset>
 
-          <fieldset className="soft-card rounded-[1.8rem] p-5 md:p-6" aria-describedby={errors["paymentMethod"] ? "co-paymentMethod-err" : undefined}>
+          <fieldset className="soft-card rounded-[1.8rem] p-5 md:p-6" aria-describedby={((errors["paymentMethod"]) !== undefined && (errors["paymentMethod"]) !== "") ? "co-paymentMethod-err" : undefined}>
             <legend tabIndex={-1} className="px-1 text-2xl font-serif text-[hsl(var(--wine))]">
               {t.checkout.paymentMethod} <span aria-hidden="true" className="text-destructive">*</span>
             </legend>
@@ -552,7 +540,7 @@ export default function Checkout() {
                 <label key={method} className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-bold transition ${
                   paymentMethod === method
                     ? "border-[hsl(var(--rose))] bg-secondary text-[hsl(var(--wine))]"
-                    : errors["paymentMethod"] ? "border-destructive bg-card" : "border-input bg-card hover:border-[hsl(var(--rose))]"
+                    : ((errors["paymentMethod"]) !== undefined && (errors["paymentMethod"]) !== "") ? "border-destructive bg-card" : "border-input bg-card hover:border-[hsl(var(--rose))]"
                 }`}>
                   <input
                     type="radio"
@@ -562,9 +550,9 @@ export default function Checkout() {
                     required
                     disabled={isSubmitting || Boolean(tracking)}
                     aria-invalid={Boolean(errors["paymentMethod"])}
-                    aria-describedby={errors["paymentMethod"] ? "co-paymentMethod-err" : undefined}
+                    aria-describedby={((errors["paymentMethod"]) !== undefined && (errors["paymentMethod"]) !== "") ? "co-paymentMethod-err" : undefined}
                     id={method === ORDER_PAYMENT_METHODS[0] ? "co-paymentMethod" : `co-paymentMethod-${method}`}
-                    onChange={() => choosePaymentMethod(method)}
+                    onChange={(): void  =>{  choosePaymentMethod(method); }}
                     className="h-4 w-4 accent-[hsl(var(--rose))]"
                   />
                   <span>{t.checkout.paymentOptions[method]}</span>
@@ -572,7 +560,7 @@ export default function Checkout() {
               ))}
             </div>
             <p className="mt-3 text-xs text-muted-foreground">{t.checkout.paymentMethodNote}</p>
-            {errors["paymentMethod"] && (
+            {((errors["paymentMethod"]) !== undefined && (errors["paymentMethod"]) !== "") && (
               <p id="co-paymentMethod-err" role="alert" className="mt-2 text-xs font-semibold text-destructive">
                 {errors["paymentMethod"]}
               </p>
@@ -584,7 +572,7 @@ export default function Checkout() {
                 </h2>
                 {paymentSettingsQuery.isLoading ? (
                   <p className="mt-2 text-sm text-muted-foreground">{t.orders.loading}</p>
-                ) : selectedPaymentDetails?.accountDetails ? (
+                ) : ((selectedPaymentDetails?.accountDetails) !== undefined && (selectedPaymentDetails?.accountDetails) !== "") ? (
                   <div className="mt-3 flex flex-wrap items-center gap-3">
                     <code className="min-w-0 flex-1 break-all rounded-xl bg-card px-3 py-2 text-sm" dir="ltr">
                       <bdi>{selectedPaymentDetails.accountDetails}</bdi>
@@ -598,7 +586,7 @@ export default function Checkout() {
                 ) : (
                   <p className="mt-2 text-sm text-muted-foreground">{t.checkout.paymentDetailsUnavailable}</p>
                 )}
-                {selectedPaymentDetails?.instructions && (
+                {((selectedPaymentDetails?.instructions) !== undefined && (selectedPaymentDetails?.instructions) !== "") && (
                   <p className="mt-3 whitespace-pre-wrap text-sm text-muted-foreground">
                     <span className="font-semibold text-[hsl(var(--wine))]">{t.checkout.paymentInstructions}: </span>
                     {selectedPaymentDetails.instructions}
@@ -640,7 +628,7 @@ export default function Checkout() {
                   {t.checkout.paymentTime} <span aria-hidden="true" className="text-destructive">*</span>
                 </label>
                 <input {...ctl("paymentTime")} type="time" required value={f.paymentTime}
-                  onChange={set("paymentTime")} onBlur={() => blur("paymentTime")} />
+                  onChange={set("paymentTime")} onBlur={(): void  =>{  blur("paymentTime"); }} />
                 <p className="mt-1 text-xs text-muted-foreground">{t.checkout.paymentTimeHint}</p>
                 {err("paymentTime")}
               </div>
@@ -688,41 +676,41 @@ export default function Checkout() {
                 const idRule = getPlayerIdRule(l.game.slug);
                 const idHasValue = !!a.id.trim();
                 const idValid = isPlayerIdValid(l.game.slug, a.id);
-                const idTouched = !!touched[idKey];
-                const idErrorVisible = !!errors[idKey] || (idTouched && (!idHasValue || !idValid || SECRET.test(a.id)));
+                const idTouched = (touched[idKey] ?? false);
+                const idErrorVisible = ((errors[idKey]) !== undefined && (errors[idKey]) !== "") || (idTouched && (!idHasValue || !idValid || SECRET.test(a.id)));
                 const idFeedback = errors[idKey]
                   ?? (SECRET.test(a.id) ? t.checkout.errSecret
-                    : !idHasValue ? (idTouched ? t.checkout.errId(l.game.accountLabel[lang]) : t.checkout.idFormatHint(idRule.format[lang]))
-                      : idValid ? t.checkout.idFormatValid
-                        : idTouched ? t.checkout.errIdFormat(idRule.format[lang]) : t.checkout.idFormatHint(idRule.format[lang]));
+                    : idHasValue ? idValid ? t.checkout.idFormatValid
+                        : idTouched ? t.checkout.errIdFormat(idRule.format[lang]) : t.checkout.idFormatHint(idRule.format[lang])
+                      : (idTouched ? t.checkout.errId(l.game.accountLabel[lang]) : t.checkout.idFormatHint(idRule.format[lang])));
                 const serverKey = `server-${i}`;
                 const serverRule = s?.kind === "text" ? getTextServerRule(l.game.slug) : null;
                 const serverHasValue = !!a.server.trim();
                 const serverValid = s ? isServerValueValid(l.game.slug, s, a.server) : false;
-                const serverTouched = !!touched[serverKey];
-                const serverErrorVisible = !!errors[serverKey] || (!!s && serverTouched && (!serverHasValue || !serverValid));
+                const serverTouched = (touched[serverKey] ?? false);
+                const serverErrorVisible = ((errors[serverKey]) !== undefined && (errors[serverKey]) !== "") || (!!s && serverTouched && (!serverHasValue || !serverValid));
                 const serverFormat = serverRule?.format[lang] ?? "";
                 const serverHint = s?.kind === "select"
                   ? t.checkout.serverSelectHint
                   : t.checkout.serverFormatHint(serverFormat);
                 const serverFeedback = s
                   ? errors[serverKey]
-                    ?? (!serverHasValue ? (serverTouched ? t.checkout.errServer(s.label[lang]) : serverHint)
-                      : serverValid ? t.checkout.serverFormatValid
+                    ?? (serverHasValue ? serverValid ? t.checkout.serverFormatValid
                         : serverTouched
                           ? s.kind === "select" ? t.checkout.errServer(s.label[lang]) : t.checkout.errServerFormat(serverFormat)
-                          : serverHint)
+                          : serverHint
+                      : (serverTouched ? t.checkout.errServer(s.label[lang]) : serverHint))
                   : "";
                 const platform = l.game.platform;
                 const platformKey = `platform-${i}`;
                 const platformHasValue = !!a.platform;
                 const platformValid = platform ? isServerValueValid(l.game.slug, platform, a.platform) : false;
-                const platformErrorVisible = !!errors[platformKey] || (!!platform && touched[platformKey] && !platformValid);
+                const platformErrorVisible = ((errors[platformKey]) !== undefined && (errors[platformKey]) !== "") || (!!platform && touched[platformKey] === true && !platformValid);
                 const platformFeedback = platform
                   ? errors[platformKey]
-                    ?? (!platformHasValue
-                      ? (touched[platformKey] ? t.checkout.errServer(platform.label[lang]) : t.checkout.platformSelectHint)
-                      : platformValid ? t.checkout.serverFormatValid : t.checkout.errServer(platform.label[lang]))
+                    ?? (platformHasValue
+                      ? platformValid ? t.checkout.serverFormatValid : t.checkout.errServer(platform.label[lang])
+                      : ((touched[platformKey] ?? false) ? t.checkout.errServer(platform.label[lang]) : t.checkout.platformSelectHint))
                   : "";
                 return (
                   <fieldset key={l.key} className="rounded-[1.4rem] border border-border bg-background/60 p-4" data-testid={`fieldset-account-${l.pkg.id}`}>
@@ -740,7 +728,7 @@ export default function Checkout() {
                           placeholder={l.game.accountPlaceholder[lang]}
                           value={a.id}
                           onChange={setA(l.key, i, "id")}
-                          onBlur={() => blur(idKey)}
+                          onBlur={(): void  =>{  blur(idKey); }}
                           aria-invalid={idErrorVisible}
                           aria-describedby={`co-${idKey}-status`}
                           style={{ textAlign: lang === "ar" ? "right" : "left" }}
@@ -761,7 +749,7 @@ export default function Checkout() {
                               required
                               value={a.server}
                               onChange={setA(l.key, i, "server")}
-                              onBlur={() => blur(serverKey)}
+                              onBlur={(): void  =>{  blur(serverKey); }}
                               aria-invalid={serverErrorVisible}
                               aria-describedby={`co-${serverKey}-status`}
                             >
@@ -778,7 +766,7 @@ export default function Checkout() {
                                 placeholder={s.placeholder[lang]}
                                 value={a.server}
                                 onChange={setA(l.key, i, "server")}
-                                onBlur={() => blur(serverKey)}
+                                onBlur={(): void  =>{  blur(serverKey); }}
                                 aria-invalid={serverErrorVisible}
                                 aria-describedby={`co-${serverKey}-status`}
                               />
@@ -796,19 +784,19 @@ export default function Checkout() {
                         <div>
                           <label htmlFor={`co-platform-${i}`} className="text-sm font-bold">{platform.label[lang]}</label>
                           <select
-                            {...ctl(platformKey, platformErrorVisible ? "border-destructive" : "")}
+                            {...ctl(platformKey, (platformErrorVisible ?? false) ? "border-destructive" : "")}
                             required
                             value={a.platform}
                             onChange={setA(l.key, i, "platform")}
-                            onBlur={() => blur(platformKey)}
+                            onBlur={(): void  =>{  blur(platformKey); }}
                             aria-invalid={platformErrorVisible}
                             aria-describedby={`co-${platformKey}-status`}
                           >
                             <option value="">{t.checkout.choose(platform.label[lang])}</option>
                             {platform.options.map((o) => <option key={o.value} value={o.value}>{o.label[lang]}</option>)}
                           </select>
-                          <p id={`co-${platformKey}-status`} role={platformErrorVisible ? "alert" : "status"} aria-live="polite"
-                            className={`mt-1.5 text-xs font-semibold ${platformErrorVisible ? "text-destructive" : platformHasValue && platformValid ? "text-[hsl(var(--wine))]" : "text-muted-foreground"}`}
+                          <p id={`co-${platformKey}-status`} role={(platformErrorVisible ?? false) ? "alert" : "status"} aria-live="polite"
+                            className={`mt-1.5 text-xs font-semibold ${(platformErrorVisible ?? false) ? "text-destructive" : platformHasValue && platformValid ? "text-[hsl(var(--wine))]" : "text-muted-foreground"}`}
                             data-testid={`status-platform-${l.game.slug}-${i}`}>
                             {platformFeedback}
                           </p>
@@ -838,7 +826,7 @@ export default function Checkout() {
             </button>
             {copy === "ok" && <p role="status" aria-live="polite" className="mt-2 text-sm font-semibold text-emerald-700" data-testid="status-copy-order-success">{t.checkout.copySuccess}</p>}
             {copy === "err" && <p role="status" aria-live="polite" className="mt-2 text-xs text-destructive">{t.checkout.copyFail}</p>}
-            {message && <pre dir={lang === "ar" ? "rtl" : "ltr"} className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap rounded-2xl bg-card p-4 font-sans text-xs" data-testid="text-order-message">{message}</pre>}
+            {((message) !== null && (message) !== "") && <pre dir={lang === "ar" ? "rtl" : "ltr"} className="mt-3 max-h-72 overflow-auto whitespace-pre-wrap rounded-2xl bg-card p-4 font-sans text-xs" data-testid="text-order-message">{message}</pre>}
           </section>
 
           {submissionError && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm font-semibold text-destructive" data-testid="status-order-request-error">{submissionError}</p>}

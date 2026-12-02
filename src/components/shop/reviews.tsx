@@ -4,9 +4,10 @@ import { useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { Sparkle } from "./logo";
 import { useI18n } from "@/lib/i18n";
-import { getPublicReviews, type PublicReview } from "@/lib/reviews-api";
+import { getPublicReviews } from '@/lib/reviews-api';
+import type { PublicReview } from '@/lib/reviews-api';
 
-export function ReviewStars({ rating, label }: { rating: number; label: string }) {
+export function ReviewStars({ rating, label }: { rating: number; label: string }): React.JSX.Element  {
   return (
     <span className="inline-flex items-center gap-1 text-[hsl(var(--primary))]" role="img" aria-label={label}>
       {Array.from({ length: 5 }, (_, i) => (
@@ -35,13 +36,13 @@ function ReviewCard({ review, floatDelay = 0 }: { review: PublicReview; floatDel
         “{review.comment}”
       </p>
       <p className="mt-3 truncate text-sm font-bold text-[hsl(var(--wine))]">
-        {review.name || t.reviews.anonymous}
+        {((review.name) !== null && (review.name) !== "" ? (review.name) : t.reviews.anonymous)}
       </p>
     </article>
   );
 }
 
-export function ReviewSummary({ averageRating, totalApproved }: { averageRating: number; totalApproved: number }) {
+export function ReviewSummary({ averageRating, totalApproved }: { averageRating: number; totalApproved: number }): React.JSX.Element  {
   const { t } = useI18n();
   return (
     <div className="mt-3 inline-flex flex-wrap items-center justify-center gap-2 rounded-full bg-secondary/70 px-4 py-2 text-sm text-[hsl(var(--wine))]" data-testid="text-review-summary">
@@ -54,7 +55,7 @@ export function ReviewSummary({ averageRating, totalApproved }: { averageRating:
   );
 }
 
-export function ApprovedReviews({ limit }: { limit?: number }) {
+export function ApprovedReviews({ limit }: { limit?: number }): React.JSX.Element  {
   const { t } = useI18n();
   const { data, isPending, isError } = useQuery({
     queryKey: ["public-reviews"],
@@ -63,9 +64,9 @@ export function ApprovedReviews({ limit }: { limit?: number }) {
     refetchInterval: 30_000,
     refetchOnWindowFocus: true,
   });
-  if (isPending) return <p role="status" aria-live="polite" className="flex items-center justify-center gap-2 py-8 text-center text-sm text-muted-foreground"><Sparkle className="loading-sparkle h-4 w-4 text-[hsl(var(--rose))]" />{t.reviews.loading}</p>;
-  if (isError || !data) return <p className="py-8 text-center text-sm text-muted-foreground" role="status">{t.reviews.loadError}</p>;
-  const reviews = limit ? data.reviews.slice(0, limit) : data.reviews;
+  if (isPending) {return <p role="status" aria-live="polite" className="flex items-center justify-center gap-2 py-8 text-center text-sm text-muted-foreground"><Sparkle className="loading-sparkle h-4 w-4 text-[hsl(var(--rose))]" />{t.reviews.loading}</p>;}
+  if (isError) {return <p className="py-8 text-center text-sm text-muted-foreground" role="status">{t.reviews.loadError}</p>;}
+  const reviews = ((limit) !== undefined && (limit) !== 0) ? data.reviews.slice(0, limit) : data.reviews;
   return (
     <>
       <div className="mb-5 text-center"><ReviewSummary averageRating={data.averageRating} totalApproved={data.totalApproved} /></div>
@@ -78,12 +79,12 @@ export function ApprovedReviews({ limit }: { limit?: number }) {
   );
 }
 
-export function ReviewsCarousel() {
+export function ReviewsCarousel(): React.JSX.Element  {
   const { t, dir } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const indexRef = useRef(0);
   const autoplayDirection = useRef<1 | -1>(1);
-  const goRef = useRef<(step: 1 | -1) => void>(() => undefined);
+  const goRef = useRef<(step: 1 | -1) => void>(() => {});
   const [paused, setPaused] = useState(false);
   const pointerInside = useRef(false);
   const focusInside = useRef(false);
@@ -99,41 +100,43 @@ export function ReviewsCarousel() {
 
   useEffect(() => {
     const viewport = ref.current;
-    if (!viewport || carouselReviews.length < 2 || paused || reducedMotion) return;
+    if (!viewport || carouselReviews.length < 2 || paused || (reducedMotion ?? false)) {return () => {
+        /* No listener was registered. */
+      };}
 
-    const timer = window.setInterval(() => {
-      if (indexRef.current >= carouselReviews.length - 1) autoplayDirection.current = -1;
-      else if (indexRef.current <= 0) autoplayDirection.current = 1;
+    const timer = window.setInterval((): void  => {
+      if (indexRef.current >= carouselReviews.length - 1) {autoplayDirection.current = -1;}
+      else if (indexRef.current <= 0) {autoplayDirection.current = 1;}
       goRef.current(autoplayDirection.current);
-    }, 4_800);
-    return () => window.clearInterval(timer);
+    }, 4800);
+    return (): void  =>{  window.clearInterval(timer); };
   }, [carouselReviews.length, paused, reducedMotion]);
 
-  useEffect(() => {
+  useEffect((): void  => {
     indexRef.current = 0;
     autoplayDirection.current = 1;
     ref.current?.scrollTo({ left: 0, behavior: "auto" });
   }, [carouselReviews.length, dir]);
 
-  const setInteractionPause = () => setPaused(pointerInside.current || focusInside.current);
-  const go = (step: 1 | -1) => {
+  const setInteractionPause = (): void  =>{  setPaused(pointerInside.current || focusInside.current); };
+  const go = (step: 1 | -1): void  => {
     const el = ref.current;
-    if (!el || !carouselReviews.length) return;
+    if (!el || carouselReviews.length === 0) {return;}
     const nextIndex = Math.max(0, Math.min(carouselReviews.length - 1, indexRef.current + step));
     const target = el.querySelectorAll<HTMLElement>("[data-card]")[nextIndex];
-    if (!target || nextIndex === indexRef.current) return;
+    if (!target || nextIndex === indexRef.current) {return;}
     indexRef.current = nextIndex;
     autoplayDirection.current = step;
     target.scrollIntoView({
-      behavior: reducedMotion ? "auto" : "smooth",
+      behavior: (reducedMotion ?? false) ? "auto" : "smooth",
       block: "nearest",
       inline: "center",
     });
   };
   goRef.current = go;
-  if (isPending) return <p role="status" aria-live="polite" className="flex items-center justify-center gap-2 py-8 text-center text-sm text-muted-foreground"><Sparkle className="loading-sparkle h-4 w-4 text-[hsl(var(--rose))]" />{t.reviews.loading}</p>;
-  if (isError || !data) return <p className="py-8 text-center text-sm text-muted-foreground" role="status">{t.reviews.loadError}</p>;
-  if (!data.reviews.length) {
+  if (isPending) {return <p role="status" aria-live="polite" className="flex items-center justify-center gap-2 py-8 text-center text-sm text-muted-foreground"><Sparkle className="loading-sparkle h-4 w-4 text-[hsl(var(--rose))]" />{t.reviews.loading}</p>;}
+  if (isError) {return <p className="py-8 text-center text-sm text-muted-foreground" role="status">{t.reviews.loadError}</p>;}
+  if (data.reviews.length === 0) {
     return (
       <>
         <div className="mb-4 text-center"><ReviewSummary averageRating={data.averageRating} totalApproved={data.totalApproved} /></div>
@@ -147,20 +150,20 @@ export function ReviewsCarousel() {
   return (
     <div
       className="relative"
-      onPointerEnter={() => {
+      onPointerEnter={(): void  => {
         pointerInside.current = true;
         setInteractionPause();
       }}
-      onPointerLeave={() => {
+      onPointerLeave={(): void  => {
         pointerInside.current = false;
         setInteractionPause();
       }}
-      onFocusCapture={() => {
+      onFocusCapture={(): void  => {
         focusInside.current = true;
         setInteractionPause();
       }}
       onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
           focusInside.current = false;
           setInteractionPause();
         }
@@ -174,15 +177,15 @@ export function ReviewsCarousel() {
         aria-live="off"
         tabIndex={0}
         dir={dir}
-        onScroll={() => {
+        onScroll={(): void  => {
           const el = ref.current;
-          if (!el) return;
+          if (!el) {return;}
           const cards = Array.from(el.querySelectorAll<HTMLElement>("[data-card]"));
-          if (!cards.length) return;
+          if (cards.length === 0) {return;}
           const center = el.getBoundingClientRect().left + el.clientWidth / 2;
           indexRef.current = cards.reduce((closestIndex, card, index) => {
             const closest = cards[closestIndex];
-            if (closest === undefined) return index;
+            if (closest === undefined) {return index;}
             const distance = Math.abs(card.getBoundingClientRect().left + card.offsetWidth / 2 - center);
             const closestDistance = Math.abs(closest.getBoundingClientRect().left + closest.offsetWidth / 2 - center);
             return distance < closestDistance ? index : closestIndex;
@@ -197,9 +200,9 @@ export function ReviewsCarousel() {
       </div>
       {carouselReviews.length > 1 && (
         <div className="mt-4 flex justify-center gap-2">
-          <button type="button" onClick={() => go(-1)} aria-label={t.home.prev} data-testid="button-reviews-prev"
+          <button type="button" onClick={(): void  =>{  go(-1); }} aria-label={t.home.prev} data-testid="button-reviews-prev"
             className="grid h-11 w-11 place-items-center rounded-full border border-border bg-card text-[hsl(var(--wine))] hover:bg-secondary"><ChevronLeft className="h-5 w-5 rtl:-scale-x-100" /></button>
-          <button type="button" onClick={() => go(1)} aria-label={t.home.next} data-testid="button-reviews-next"
+          <button type="button" onClick={(): void  =>{  go(1); }} aria-label={t.home.next} data-testid="button-reviews-next"
             className="grid h-11 w-11 place-items-center rounded-full border border-border bg-card text-[hsl(var(--wine))] hover:bg-secondary"><ChevronRight className="h-5 w-5 rtl:-scale-x-100" /></button>
         </div>
       )}

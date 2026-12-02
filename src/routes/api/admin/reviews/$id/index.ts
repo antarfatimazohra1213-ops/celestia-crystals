@@ -8,8 +8,8 @@ export const Route = createFileRoute("/api/admin/reviews/$id/")({
         const s = await import("@/lib/store.server");
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const admin = await s.requireAdmin(request);
-        if (admin instanceof Response) {
-          return admin;
+        if (!admin.authorized) {
+          return admin.response;
         }
         const id = z.uuid().safeParse(params.id);
         if (!id.success) {

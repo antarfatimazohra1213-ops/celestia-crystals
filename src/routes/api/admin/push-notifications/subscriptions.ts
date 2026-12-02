@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DeleteAdminPushSubscriptionBody, SaveAdminPushSubscriptionBody } from "@/lib/api-zod";
+import { DeleteAdminPushSubscriptionBody, SaveAdminPushSubscriptionBody } from "@/lib/api-zod/generated/api";
 
 export const Route = createFileRoute("/api/admin/push-notifications/subscriptions")({
   server: {
@@ -7,8 +7,8 @@ export const Route = createFileRoute("/api/admin/push-notifications/subscription
       POST: async ({ request }) => {
         const s = await import("@/lib/store.server");
         const admin = await s.requireAdmin(request);
-        if (admin instanceof Response) {
-          return admin;
+        if (!admin.authorized) {
+          return admin.response;
         }
         const body = SaveAdminPushSubscriptionBody.safeParse(await s.readJson(request));
         if (!body.success || !body.data.endpoint.startsWith("https://")) {
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/api/admin/push-notifications/subscription
           const agent = body.data.userAgent ?? request.headers.get("user-agent");
           await s.saveAdminPushSubscription(
             admin.userId,
-            { endpoint: body.data.endpoint, keys: body.data.keys, expirationTime: body.data.expirationTime },
+            { endpoint: body.data.endpoint, keys: body.data.keys, expirationTime: body.data.expirationTime ?? null },
             agent !== undefined && agent !== null && agent !== "" ? agent : null,
           );
           return s.json({ subscribed: true });
@@ -29,8 +29,8 @@ export const Route = createFileRoute("/api/admin/push-notifications/subscription
       DELETE: async ({ request }) => {
         const s = await import("@/lib/store.server");
         const admin = await s.requireAdmin(request);
-        if (admin instanceof Response) {
-          return admin;
+        if (!admin.authorized) {
+          return admin.response;
         }
         const body = DeleteAdminPushSubscriptionBody.safeParse(await s.readJson(request));
         if (!body.success || !body.data.endpoint.startsWith("https://")) {

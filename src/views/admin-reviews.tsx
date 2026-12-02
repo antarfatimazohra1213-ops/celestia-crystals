@@ -1,25 +1,21 @@
+import { z } from "zod";
 import { useEffect, useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { useClerk, useUser } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/lib/format";
 import { ReviewStars } from "@/components/shop/reviews";
-import {
-  deletePublishedReview,
-  getAdminReviews,
-  moderateReview,
-  type AdminReview,
-  type ReviewStatus,
-} from "@/lib/reviews-api";
+import { deletePublishedReview, getAdminReviews, moderateReview } from '@/lib/reviews-api';
+import type { AdminReview, ReviewStatus } from '@/lib/reviews-api';
 
-const STATUSES: ReviewStatus[] = ["pending", "approved", "rejected"];
+const STATUSES: Array<ReviewStatus> = ["pending", "approved", "rejected"];
 
-export default function AdminReviewsPage() {
+export default function AdminReviewsPage(): React.JSX.Element  {
   const { t, lang } = useI18n();
   const { isLoaded, user } = useUser();
   const { signOut } = useClerk();
   const [status, setStatus] = useState<ReviewStatus>("pending");
-  const [reviews, setReviews] = useState<AdminReview[]>([]);
+  const [reviews, setReviews] = useState<Array<AdminReview>>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [issue, setIssue] = useState("");
@@ -28,33 +24,38 @@ export default function AdminReviewsPage() {
   usePageMeta(t.meta.adminReviewsTitle, t.meta.adminReviewsDesc, t.meta.suffix);
 
   useEffect(() => {
-    if (!isLoaded || !user) return;
+    if (!isLoaded || !user) {return () => {
+        /* No listener was registered. */
+      };}
     let current = true;
     setLoading(true);
     setError("");
     setIssue("");
-    getAdminReviews(status)
-      .then((response) => { if (current) setReviews(response.reviews); })
-      .catch((cause: unknown) => {
-        if (!current) return;
-        const code = cause instanceof Error ? cause.message : "request_failed";
-        setError(
-          code === "forbidden" ? "forbidden"
-            : code === "admin_not_configured" ? "not_configured"
-              : "load_error",
-        );
-      })
-      .finally(() => { if (current) setLoading(false); });
-    return () => { current = false; };
+    const refresh = async (): Promise<void> => {
+      try {
+        const response = await getAdminReviews(status);
+        if (current) { setReviews(response.reviews); }
+      } catch (error_) {
+        const parsed = z.object({ message: z.string() }).safeParse(error_);
+        const code = parsed.success ? parsed.data.message : "request_failed";
+        if (current) {
+          setError(code === "forbidden" ? "forbidden" : code === "admin_not_configured" ? "not_configured" : "load_error");
+        }
+      } finally {
+        if (current) { setLoading(false); }
+      }
+    };
+    void refresh();
+    return (): void  => { current = false; };
   }, [isLoaded, user?.id, status, refreshKey]);
 
-  const act = async (review: AdminReview, action: "approve" | "reject" | "delete") => {
-    if (action === "delete" && !window.confirm(t.reviews.confirmDelete)) return;
+  const act = async (review: AdminReview, action: "approve" | "reject" | "delete"): Promise<void>  => {
+    if (action === "delete" && !window.confirm(t.reviews.confirmDelete)) {return;}
     setBusyId(`${review.id}:${action}`);
     setIssue("");
     try {
-      if (action === "delete") await deletePublishedReview(review.id);
-      else await moderateReview(review.id, action);
+      if (action === "delete") {await deletePublishedReview(review.id);}
+      else {await moderateReview(review.id, action);}
       setRefreshKey((value) => value + 1);
     } catch {
       setIssue(t.reviews.actionError);
@@ -63,7 +64,7 @@ export default function AdminReviewsPage() {
     }
   };
 
-  const date = (value: string) => new Intl.DateTimeFormat(
+  const date = (value: string): string  => new Intl.DateTimeFormat(
     lang === "ar" ? "ar-DZ" : "en-DZ",
     { dateStyle: "medium", timeStyle: "short" },
   ).format(new Date(value));
@@ -87,9 +88,7 @@ export default function AdminReviewsPage() {
         )}
       </header>
 
-      {!isLoaded ? (
-        <p className="py-10 text-center text-sm text-muted-foreground">{t.reviews.adminLoading}</p>
-      ) : !user ? (
+      {isLoaded ? user === null ? (
         <div className="soft-card mt-8 rounded-3xl p-7 text-center">
           <p className="text-sm text-muted-foreground">{t.reviews.adminSignInRequired}</p>
           <Link href="/sign-in?next=%2Fadmin%2Freviews" className="btn-rose mt-5 inline-flex rounded-full px-6 py-3 text-sm font-bold" data-testid="link-admin-signin">
@@ -101,7 +100,7 @@ export default function AdminReviewsPage() {
           {error === "forbidden" ? t.reviews.adminForbidden
             : error === "not_configured" ? t.reviews.adminNotConfigured
               : t.reviews.adminLoadError}
-          <button type="button" onClick={() => setRefreshKey((value) => value + 1)}
+          <button type="button" onClick={(): void  =>{  setRefreshKey((value) => value + 1); }}
             className="btn-outline mt-4 block rounded-full px-5 py-2 text-sm font-bold sm:mx-auto">
             {t.error.retry}
           </button>
@@ -111,7 +110,7 @@ export default function AdminReviewsPage() {
           <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label={t.reviews.adminTitle}>
             {STATUSES.map((item) => (
               <button key={item} type="button" role="tab" aria-selected={status === item}
-                onClick={() => setStatus(item)}
+                onClick={(): void  =>{  setStatus(item); }}
                 className={`rounded-full border px-5 py-2.5 text-sm font-bold transition ${status === item ? "border-transparent bg-primary text-[hsl(var(--primary-foreground))]" : "border-border bg-card text-[hsl(var(--wine))] hover:bg-secondary"}`}
                 data-testid={`tab-reviews-${item}`}>
                 {t.reviews[item]}
@@ -135,8 +134,8 @@ export default function AdminReviewsPage() {
                   </div>
                   <p dir={lang === "ar" ? "rtl" : "ltr"} className="mt-4 whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground/90">{review.comment}</p>
                   <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
-                    <span>{t.reviews.nameLabel}: {review.name || t.reviews.anonymous}</span>
-                    {review.orderReference && <span>{t.reviews.orderReferenceLabel}: {review.orderReference}</span>}
+                    <span>{t.reviews.nameLabel}: {((review.name) !== null && (review.name) !== "" ? (review.name) : t.reviews.anonymous)}</span>
+                    {((review.orderReference) !== null && (review.orderReference) !== "") && <span>{t.reviews.orderReferenceLabel}: {review.orderReference}</span>}
                   </div>
                   {status === "pending" && (
                     <div className="mt-5 flex flex-wrap gap-2">
@@ -161,6 +160,8 @@ export default function AdminReviewsPage() {
             </div>
           )}
         </>
+      ) : (
+        <p className="py-10 text-center text-sm text-muted-foreground">{t.reviews.adminLoading}</p>
       )}
     </div>
   );

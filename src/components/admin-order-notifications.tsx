@@ -16,7 +16,7 @@ function formatDate(value: string, lang: string): string {
   }).format(new Date(value));
 }
 
-export default function AdminOrderNotifications() {
+export default function AdminOrderNotifications(): React.JSX.Element  {
   const { t, lang } = useI18n();
   const queryClient = useQueryClient();
   const query = useGetAdminOrderNotifications({
@@ -26,8 +26,8 @@ export default function AdminOrderNotifications() {
   const [busyId, setBusyId] = useState("");
   const [actionError, setActionError] = useState(false);
 
-  const markRead = async (id: string) => {
-    if (busyId === id) return;
+  const markRead = async (id: string): Promise<void>  => {
+    if (busyId === id) {return;}
     setBusyId(id);
     setActionError(false);
     try {
@@ -46,7 +46,7 @@ export default function AdminOrderNotifications() {
         <div className="flex items-center gap-3">
           <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-secondary text-[hsl(var(--wine))]">
             <Bell className="h-5 w-5" />
-            {!!query.data?.unreadCount && (
+            {((query.data?.unreadCount) !== undefined && (query.data?.unreadCount) !== 0) && (
               <span className="absolute -end-1 -top-1 grid min-h-5 min-w-5 place-items-center rounded-full bg-[hsl(var(--rose))] px-1 text-[10px] font-bold text-white" data-testid="admin-order-notification-count">
                 {query.data.unreadCount > 99 ? "99+" : query.data.unreadCount}
               </span>
@@ -66,10 +66,10 @@ export default function AdminOrderNotifications() {
 
       {query.error ? (
         <p role="alert" className="mt-4 text-sm text-destructive">{t.orders.loadError}</p>
-      ) : query.data?.notifications.length ? (
+      ) : ((query.data?.notifications.length) !== undefined && (query.data?.notifications.length) !== 0) ? (
         <ul className="mt-4 grid max-h-[28rem] gap-3 overflow-y-auto">
           {query.data.notifications.map((notification) => (
-            <li key={notification.id} className={`rounded-2xl border p-4 ${notification.readAt ? "border-border bg-background/60" : "border-[hsl(var(--rose))] bg-secondary/60"}`}>
+            <li key={notification.id} className={`rounded-2xl border p-4 ${((notification.readAt) !== null && (notification.readAt) !== "") ? "border-border bg-background/60" : "border-[hsl(var(--rose))] bg-secondary/60"}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="break-all text-sm font-bold text-[hsl(var(--wine))]">
@@ -79,7 +79,7 @@ export default function AdminOrderNotifications() {
                     {notification.customerName} · {formatDate(notification.createdAt, lang)}
                   </p>
                 </div>
-                {!notification.readAt && (
+                {!((notification.readAt) !== null && (notification.readAt) !== "") && (
                   <button type="button" disabled={busyId === notification.id} onClick={() => void markRead(notification.id)}
                     className="btn-outline inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-bold disabled:opacity-60">
                     <Check className="h-3.5 w-3.5" />{t.orders.markNotificationRead}
@@ -97,7 +97,7 @@ export default function AdminOrderNotifications() {
                 {t.orders.requestedEstimate}: {notification.requestedTotalDzd === null ? t.cart.tbc : formatDZD(notification.requestedTotalDzd, lang)}
               </p>
               <Link href={`/admin/orders?search=${encodeURIComponent(notification.reference)}`}
-                onClick={() => { if (!notification.readAt) void markRead(notification.id); }}
+                onClick={(): void  => { if (!((notification.readAt) !== null && (notification.readAt) !== "")) {void markRead(notification.id);} }}
                 className="mt-3 inline-flex text-sm font-bold text-[hsl(var(--rose))]">
                 {t.orders.ordersLink} →
               </Link>

@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { img } from "@/config";
 
-export function EmptyState({ title, body, cta, testId }: { title: string; body: string; cta: string; testId: string }) {
+export function EmptyState({ title, body, cta, testId }: { title: string; body: string; cta: string; testId: string }): React.JSX.Element  {
   return (
     <div className="mx-auto max-w-md px-5 py-20 text-center" data-testid={testId}>
       <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-secondary text-[hsl(var(--wine))]"><ShoppingBag className="h-8 w-8" /></span>
@@ -24,12 +24,12 @@ export function EmptyState({ title, body, cta, testId }: { title: string; body: 
   );
 }
 
-export default function Cart() {
+export default function Cart(): React.JSX.Element  {
   const { t, lang } = useI18n();
   usePageMeta(t.meta.cartTitle, t.meta.cartDesc, t.meta.suffix);
   const { lines, setQty, remove, clear } = useCart();
   const { toast } = useToast();
-  if (lines.length === 0) return <EmptyState title={t.cart.empty} body={t.cart.emptyBody} cta={t.cart.browse} testId="empty-cart" />;
+  if (lines.length === 0) {return <EmptyState title={t.cart.empty} body={t.cart.emptyBody} cta={t.cart.browse} testId="empty-cart" />;}
   return (
     <>
       <PageHead eyebrow={t.cart.eyebrow} title={t.cart.title} />
@@ -48,9 +48,9 @@ export default function Cart() {
                     <p className="text-xs text-muted-foreground">{t.cart.unit}: <bdi>{priceLabel(l.unit, lang)}</bdi></p>
                   </div>
                   <div className="flex w-full items-center justify-between gap-3 sm:w-auto">
-                    <QtyStepper value={l.qty} onChange={(n) => setQty(l.key, n)} label={t.game.qtyFor(full)} id={l.pkg.id} />
+                    <QtyStepper value={l.qty} onChange={(n) =>{  setQty(l.key, n); }} label={t.game.qtyFor(full)} id={l.pkg.id} />
                     <p className="min-w-24 text-end text-sm font-bold" data-testid={`text-line-total-${l.pkg.id}`}><bdi>{l.lineTotal === null ? t.price.onRequest : formatDZD(l.lineTotal, lang)}</bdi></p>
-                    <button type="button" onClick={() => { remove(l.key); toast({ title: t.cart.removed, description: full }); }} aria-label={t.cart.remove(full)} data-testid={`button-remove-${l.pkg.id}`}
+                    <button type="button" onClick={(): void  => { remove(l.key); toast({ title: t.cart.removed, description: full }); }} aria-label={t.cart.remove(full)} data-testid={`button-remove-${l.pkg.id}`}
                       className="grid h-10 w-10 place-items-center rounded-full text-muted-foreground transition hover:bg-secondary hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 </li>
@@ -67,7 +67,7 @@ export default function Cart() {
                 <AlertDialogHeader><AlertDialogTitle>{t.cart.clearTitle}</AlertDialogTitle><AlertDialogDescription>{t.cart.clearBody}</AlertDialogDescription></AlertDialogHeader>
                 <AlertDialogFooter className="gap-2">
                   <AlertDialogCancel className="rounded-full" data-testid="button-cancel-clear">{t.cart.cancel}</AlertDialogCancel>
-                  <AlertDialogAction className="rounded-full bg-[hsl(var(--wine))] text-[hsl(30_50%_97%)]" data-testid="button-confirm-clear" onClick={() => { clear(); toast({ title: t.cart.cleared }); }}>{t.cart.confirmClear}</AlertDialogAction>
+                  <AlertDialogAction className="rounded-full bg-[hsl(var(--wine))] text-[hsl(30_50%_97%)]" data-testid="button-confirm-clear" onClick={(): void  => { clear(); toast({ title: t.cart.cleared }); }}>{t.cart.confirmClear}</AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>

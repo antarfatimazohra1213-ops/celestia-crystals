@@ -1,7 +1,7 @@
 import { useGetAdminOrderEmailSettings } from "@/lib/api-client";
 import { useI18n } from "@/lib/i18n";
 
-export default function AdminOrderEmailSettings() {
+export default function AdminOrderEmailSettings(): React.JSX.Element  {
   const { t } = useI18n();
   const query = useGetAdminOrderEmailSettings({
     query: { retry: false },
@@ -13,7 +13,7 @@ export default function AdminOrderEmailSettings() {
       <h2 className="text-lg font-bold text-[hsl(var(--wine))]">{t.orders.orderEmailSettings}</h2>
       {query.isLoading ? (
         <p className="mt-2 text-sm text-muted-foreground">{t.orders.loading}</p>
-      ) : query.data?.enabled ? (
+      ) : (query.data?.enabled ?? false) ? (
         <p className="mt-2 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
           {t.orders.orderEmailEnabled}
         </p>

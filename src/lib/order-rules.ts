@@ -1,13 +1,13 @@
 import type { z } from "zod";
-import type { CreateCustomerOrderBody } from "@/lib/api-zod";
+import type { CreateCustomerOrderBody } from "@/lib/api-zod/generated/api";
 
 const MAX_DZD = 2_147_483_647;
-export const SECRET_LIKE_INPUT = /password|passcode|mot de passe|otp|one[- ]?time|verification code|login code|token|كلمة (?:ال)?(?:مرور|سر)|رمز التحقق|رمز الدخول/i;
+export const SECRET_LIKE_INPUT = /password|passcode|mot de passe|otp|one[- ]?time|verification code|login code|token|كلمة (?:ال)?(?:مرور|سر)|رمز التحقق|رمز الدخول/iu;
 
-/** Orders and statuses may move freely between every status (administrator decision). */
+/* Orders and statuses may move freely between every status (administrator decision). */
 export function canTransitionOrderStatus(current: string, next: string): boolean {
-  const statuses = ["pending", "accepted", "rejected", "processing", "completed"];
-  return statuses.includes(current) && statuses.includes(next);
+  const statuses = new Set(["pending", "accepted", "rejected", "processing", "completed"]);
+  return statuses.has(current) && statuses.has(next);
 }
 
 export function inputHasConsistentEstimate(input: z.infer<typeof CreateCustomerOrderBody>): boolean {
@@ -15,17 +15,17 @@ export function inputHasConsistentEstimate(input: z.infer<typeof CreateCustomerO
   let unpricedCount = 0;
 
   for (const item of input.items) {
-    if (!/^[a-z0-9-]+$/i.test(item.gameSlug)) return false;
-    if (SECRET_LIKE_INPUT.test(item.playerId)) return false;
+    if (!/^[a-z0-9-]+$/iu.test(item.gameSlug)) {return false;}
+    if (SECRET_LIKE_INPUT.test(item.playerId)) {return false;}
     if (item.unitDzd === null) {
-      if (item.lineTotalDzd !== null) return false;
+      if (item.lineTotalDzd !== null) {return false;}
       unpricedCount += 1;
       continue;
     }
     const expectedLineTotal = item.unitDzd * item.quantity;
-    if (!Number.isSafeInteger(expectedLineTotal) || item.lineTotalDzd !== expectedLineTotal) return false;
+    if (!Number.isSafeInteger(expectedLineTotal) || item.lineTotalDzd !== expectedLineTotal) {return false;}
     knownSubtotal += expectedLineTotal;
-    if (knownSubtotal > MAX_DZD) return false;
+    if (knownSubtotal > MAX_DZD) {return false;}
   }
 
   return knownSubtotal === input.knownSubtotalDzd

@@ -1,3 +1,8 @@
+import { z } from "zod";
+import { createClient } from "@supabase/supabase-js";
+import type { PushSubscription, RequestOptions } from "web-push";
+import type { AdminOrder, OrderPaymentMethodSetting } from "@/lib/api-client/generated/api.schemas";
+import { CreateCustomerOrderBody } from "@/lib/api-zod/generated/api";
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from "node:crypto";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import type { Database, Json } from "@/integrations/supabase/types";
@@ -9,7 +14,7 @@ export type OrderStatus = Database["public"]["Enums"]["customer_order_status"];
 export type PaymentMethod = Database["public"]["Enums"]["customer_order_payment_method"];
 export type OrderEmailEvent = "accepted" | "completed";
 
-export const PAYMENT_METHODS: readonly PaymentMethod[] = ["baridimob", "ccp", "binance"];
+export const PAYMENT_METHODS: ReadonlyArray<PaymentMethod> = ["baridimob", "ccp", "binance"];
 export const PROOF_BUCKET = "payment-proofs";
 export const MAX_PROOF_BYTES = 10 * 1024 * 1024;
 const STORE_CONTACT_EMAIL = "antar.fatima.zohra1213@gmail.com";
@@ -17,9 +22,9 @@ const STORE_CONTACT_EMAIL = "antar.fatima.zohra1213@gmail.com";
 export type OrderLine = {
   gameSlug: string;
   gameName: string;
-  gameNameAr?: string | undefined;
+  gameNameAr?: string;
   itemLabel: string;
-  itemLabelAr?: string | undefined;
+  itemLabelAr?: string;
   quantity: number;
   playerId: string;
   server: string | null;
@@ -30,21 +35,19 @@ export type OrderLine = {
 
 // ---------------------------------------------------------------- HTTP helpers
 
-export function json(body: unknown, status = 200, extra: Record<string, string> = {}): Response {
-  return Response.json(body, { status, headers: { "Cache-Control": "no-store", ...extra } });
+type StoreResponseBody = Json;
+export function json(body: StoreResponseBody, status = 200, extra: HeadersInit = {}): Response {
+  const headers = new Headers(extra);
+  headers.set("Cache-Control", "no-store");
+  return Response.json(body, { status, headers });
 }
 
 export function errorResponse(code: string, status: number): Response {
   return json({ error: code }, status);
 }
 
-export async function readJson(request: Request): Promise<unknown> {
-  try {
-    const value: unknown = await request.json();
-    return value;
-  } catch {
-    return null;
-  }
+export async function readJson(request: Request): Promise<Json> {
+  try { return z.json().parse(await request.json()); } catch { return null; }
 }
 
 export function sameOrigin(request: Request): boolean {
@@ -73,7 +76,7 @@ export function clientFingerprint(request: Request, secret: string): string {
   return createHmac("sha256", secret).update(address).digest("hex");
 }
 
-export function hmac(secret: string, ...parts: string[]): string {
+export function hmac(secret: string, ...parts: Array<string>): string {
   const h = createHmac("sha256", secret);
   for (const part of parts) {
     h.update(part);
@@ -95,45 +98,58 @@ export function makeReference(): string {
 
 // ---------------------------------------------------------------- admin auth
 
-/** Verifies the bearer token and the store-admin role. Returns the admin's user id or an error response. */
-export async function requireAdmin(request: Request): Promise<{ userId: string } | Response> {
+/* Verifies the bearer token and the store-admin role. Returns the admin's user id or an error response. */
+type AdminAccess = { authorized: true; userId: string } | { authorized: false; response: Response };
+
+export async function requireAdmin(request: Request): Promise<AdminAccess> {
   if (!sameOrigin(request)) {
-    return errorResponse("forbidden", 403);
+    return { authorized: false, response: errorResponse("forbidden", 403) };
   }
   const header = request.headers.get("authorization") ?? "";
   const token = header.toLowerCase().startsWith("bearer ") ? header.slice(7).trim() : "";
   if (token === "") {
-    return errorResponse("unauthorized", 401);
+    return { authorized: false, response: errorResponse("unauthorized", 401) };
   }
   const { data, error } = await supabaseAdmin.auth.getUser(token);
   if (error !== null || data.user === null) {
-    return errorResponse("unauthorized", 401);
+    return { authorized: false, response: errorResponse("unauthorized", 401) };
   }
-  const { data: role, error: roleError } = await supabaseAdmin
+  const url = process.env["SUPABASE_URL"];
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  if (url === undefined || key === undefined) { return { authorized: false, response: errorResponse("admin_identity_unavailable", 503) }; }
+  const caller = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: `Bearer ${token}` } } });
+  const { data: role, error: roleError } = await caller
     .from("user_roles")
     .select("id")
     .eq("user_id", data.user.id)
     .eq("role", "admin")
     .maybeSingle();
   if (roleError !== null) {
-    return errorResponse("admin_identity_unavailable", 503);
+    return { authorized: false, response: errorResponse("admin_identity_unavailable", 503) };
   }
   if (role === null) {
-    return errorResponse("forbidden", 403);
+    return { authorized: false, response: errorResponse("forbidden", 403) };
   }
-  return { userId: data.user.id };
+  return { authorized: true, userId: data.user.id };
 }
 
 // ---------------------------------------------------------------- orders
 
+type OrderResponse = Omit<AdminOrder, "customerEmail" | "customerLanguage" | "acceptanceEmailStatus" | "acceptanceEmailAttempts" | "acceptanceEmailAttemptedAt" | "acceptanceEmailSentAt" | "acceptanceEmailLastError" | "completionEmailStatus" | "completionEmailAttempts" | "completionEmailAttemptedAt" | "completionEmailSentAt" | "completionEmailLastError">;
+
 type HistoryItem = { status: OrderStatus; changedAt: string };
 type ProofSummary = Pick<ProofRow, "file_name" | "size_bytes" | "uploaded_at">;
 
-export function orderLines(items: Json): OrderLine[] {
-  return Array.isArray(items) ? JSON.parse(JSON.stringify(items)) : [];
+export function orderLines(items: Json): Array<OrderLine> {
+  return CreateCustomerOrderBody.shape.items.parse(items).map((item) => {
+    const line: OrderLine = { gameSlug: item.gameSlug, gameName: item.gameName, itemLabel: item.itemLabel, quantity: item.quantity, playerId: item.playerId, server: item.server, platform: item.platform, unitDzd: item.unitDzd, lineTotalDzd: item.lineTotalDzd };
+    if (item.gameNameAr !== undefined) { line.gameNameAr = item.gameNameAr; }
+    if (item.itemLabelAr !== undefined) { line.itemLabelAr = item.itemLabelAr; }
+    return line;
+  });
 }
 
-export function responseOrder(order: OrderRow, history: HistoryItem[], proof: ProofSummary | null): Record<string, unknown> {
+export function responseOrder(order: OrderRow, history: Array<HistoryItem>, proof: ProofSummary | null): OrderResponse {
   const uploaded = proof !== null && proof.uploaded_at !== null;
   return {
     id: order.id,
@@ -158,11 +174,11 @@ export function responseOrder(order: OrderRow, history: HistoryItem[], proof: Pr
   };
 }
 
-export function responseAdminOrder(order: OrderRow, history: HistoryItem[], proof: ProofSummary | null): Record<string, unknown> {
+export function responseAdminOrder(order: OrderRow, history: Array<HistoryItem>, proof: ProofSummary | null): AdminOrder {
   return {
     ...responseOrder(order, history, proof),
     customerEmail: order.customer_email,
-    customerLanguage: order.customer_language,
+    customerLanguage: order.customer_language === "ar" ? "ar" : "en",
     acceptanceEmailStatus: order.acceptance_email_status,
     acceptanceEmailAttempts: order.acceptance_email_attempts,
     acceptanceEmailAttemptedAt: order.acceptance_email_attempted_at,
@@ -176,8 +192,8 @@ export function responseAdminOrder(order: OrderRow, history: HistoryItem[], proo
   };
 }
 
-export async function loadHistories(orderIds: string[]): Promise<Map<string, HistoryItem[]>> {
-  const map = new Map<string, HistoryItem[]>();
+export async function loadHistories(orderIds: Array<string>): Promise<Map<string, Array<HistoryItem>>> {
+  const map = new Map<string, Array<HistoryItem>>();
   for (const id of orderIds) {
     map.set(id, []);
   }
@@ -198,7 +214,7 @@ export async function loadHistories(orderIds: string[]): Promise<Map<string, His
   return map;
 }
 
-export async function loadProofs(orderIds: string[]): Promise<Map<string, ProofSummary>> {
+export async function loadProofs(orderIds: Array<string>): Promise<Map<string, ProofSummary>> {
   const map = new Map<string, ProofSummary>();
   if (orderIds.length === 0) {
     return map;
@@ -216,7 +232,7 @@ export async function loadProofs(orderIds: string[]): Promise<Map<string, ProofS
   return map;
 }
 
-export async function adminOrderResponse(orderId: string): Promise<Record<string, unknown> | null> {
+export async function adminOrderResponse(orderId: string): Promise<AdminOrder | null> {
   const { data: order } = await supabaseAdmin.from("customer_orders").select("*").eq("id", orderId).maybeSingle();
   if (order === null) {
     return null;
@@ -246,7 +262,7 @@ export async function findOrderByToken(reference: string, token: string): Promis
 
 // ---------------------------------------------------------------- payment settings
 
-export async function getPaymentSettings(): Promise<Array<Record<string, unknown>>> {
+export async function getPaymentSettings(): Promise<Array<OrderPaymentMethodSetting>> {
   const { data, error } = await supabaseAdmin.from("customer_order_payment_settings").select("*");
   if (error !== null) {
     throw new Error("payment_settings_unavailable");
@@ -285,31 +301,31 @@ export function isPaymentProofContentValid(contentType: string, bytes: Uint8Arra
 }
 
 export function sanitizeProofFileName(value: string): string {
-  const leaf = value.replace(/\\/g, "/").split("/").pop() ?? "";
-  const printable = [...leaf].filter((char) => {
-    const code = char.charCodeAt(0);
+  const leaf = value.replaceAll('\\', "/").split("/").pop() ?? "";
+  const printable = Array.from(leaf).filter((char) => {
+    const code = (char.codePointAt(0) ?? 0);
     return code > 0x1f && code !== 0x7f;
   }).join("");
-  return printable.replace(/[<>:"|?*]/g, "_").slice(0, 255);
+  return printable.replaceAll(/[<>:"|?*]/gu, "_").slice(0, 255);
 }
 
 export function proofMetadataIsValid(name: string, contentType: string): boolean {
   const dot = name.lastIndexOf(".");
   const extension = dot >= 0 ? name.slice(dot).toLowerCase() : "";
-  const expected: Record<string, string[]> = {
+  const expected = new Map<string, Array<string>>(Object.entries({
     "image/jpeg": [".jpg", ".jpeg"],
     "image/png": [".png"],
     "image/webp": [".webp"],
     "application/pdf": [".pdf"],
-  };
-  return expected[contentType]?.includes(extension) ?? false;
+  } satisfies Record<string, Array<string>>));
+  return expected.get(contentType)?.includes(extension) ?? false;
 }
 
 // ---------------------------------------------------------------- order emails (Resend)
 
 function senderAddress(): string | null {
   const from = process.env["RESEND_FROM_EMAIL"]?.trim();
-  return from !== undefined && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(from) ? from : null;
+  return from !== undefined && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/u.test(from) ? from : null;
 }
 
 export function isOrderEmailDeliveryEnabled(): boolean {
@@ -331,7 +347,7 @@ async function sendOrderStatusEmail(order: OrderRow, event: OrderEmailEvent): Pr
     reference: order.reference,
     customerName: order.customer_name,
     customerEmail: order.customer_email,
-    customerLanguage: order.customer_language,
+    customerLanguage: order.customer_language === "ar" ? "ar" : "en",
     items: orderLines(order.items),
     requestedTotalDzd: order.requested_total_dzd,
     paymentMethod: order.payment_method,
@@ -354,26 +370,23 @@ async function sendOrderStatusEmail(order: OrderRow, event: OrderEmailEvent): Pr
 type OrderUpdate = Tables["customer_orders"]["Update"];
 type EmailDelivery = Database["public"]["Enums"]["customer_order_completion_email_status"];
 
-function emailUpdate(
-  event: OrderEmailEvent,
-  values: { status: EmailDelivery; lastError: string | null; attempts?: number; attemptedAt?: string; sentAt?: string },
-): OrderUpdate {
+type EmailUpdateValues = { status: EmailDelivery; lastError: string | null; attempts?: number; attemptedAt?: string; sentAt?: string };
+function emailUpdate(event: OrderEmailEvent, values: EmailUpdateValues): OrderUpdate {
+  const update: OrderUpdate = {};
   if (event === "accepted") {
-    return {
-      acceptance_email_status: values.status,
-      acceptance_email_last_error: values.lastError,
-      ...(values.attempts !== undefined ? { acceptance_email_attempts: values.attempts } : {}),
-      ...(values.attemptedAt !== undefined ? { acceptance_email_attempted_at: values.attemptedAt } : {}),
-      ...(values.sentAt !== undefined ? { acceptance_email_sent_at: values.sentAt } : {}),
-    };
+    update.acceptance_email_status = values.status;
+    update.acceptance_email_last_error = values.lastError;
+    if (values.attempts !== undefined) { update.acceptance_email_attempts = values.attempts; }
+    if (values.attemptedAt !== undefined) { update.acceptance_email_attempted_at = values.attemptedAt; }
+    if (values.sentAt !== undefined) { update.acceptance_email_sent_at = values.sentAt; }
+  } else {
+    update.completion_email_status = values.status;
+    update.completion_email_last_error = values.lastError;
+    if (values.attempts !== undefined) { update.completion_email_attempts = values.attempts; }
+    if (values.attemptedAt !== undefined) { update.completion_email_attempted_at = values.attemptedAt; }
+    if (values.sentAt !== undefined) { update.completion_email_sent_at = values.sentAt; }
   }
-  return {
-    completion_email_status: values.status,
-    completion_email_last_error: values.lastError,
-    ...(values.attempts !== undefined ? { completion_email_attempts: values.attempts } : {}),
-    ...(values.attemptedAt !== undefined ? { completion_email_attempted_at: values.attemptedAt } : {}),
-    ...(values.sentAt !== undefined ? { completion_email_sent_at: values.sentAt } : {}),
-  };
+  return update;
 }
 
 export async function processOrderEmail(orderId: string, event: OrderEmailEvent): Promise<void> {
@@ -424,7 +437,8 @@ export async function processOrderEmail(orderId: string, event: OrderEmailEvent)
       .update(emailUpdate(event, { status: "sent", lastError: null, sentAt: new Date().toISOString() }))
       .eq("id", orderId).eq(statusColumn, "sending");
   } catch (error) {
-    const message = error instanceof Error ? error.message.slice(0, 500) : "email_delivery_failed";
+    const parsedError = z.object({ message: z.string() }).safeParse(error);
+    const message = parsedError.success ? parsedError.data.message.slice(0, 500) : "email_delivery_failed";
     await supabaseAdmin.from("customer_orders")
       .update(emailUpdate(event, { status: "failed", lastError: message }))
       .eq("id", orderId).eq(statusColumn, "sending");
@@ -453,6 +467,8 @@ export function decryptPushData(value: string, secret: string): string {
   decipher.setAuthTag(Buffer.from(tagPart, "base64url"));
   return Buffer.concat([decipher.update(Buffer.from(cipherPart, "base64url")), decipher.final()]).toString("utf8");
 }
+
+const pushSubscriptionSchema = z.object({ endpoint: z.url(), keys: z.object({ p256dh: z.string(), auth: z.string() }) });
 
 function requireSecret(): string {
   const secret = sessionSecret();
@@ -500,13 +516,9 @@ export async function getAdminPushSubscriptionStatus(adminUserId: string, endpoi
   return data !== null;
 }
 
-export async function saveAdminPushSubscription(adminUserId: string, subscription: unknown, userAgent: string | null): Promise<void> {
+export async function saveAdminPushSubscription(adminUserId: string, subscription: PushSubscription, userAgent: string | null): Promise<void> {
   const secret = requireSecret();
-  const record = JSON.parse(JSON.stringify(subscription));
-  const endpoint: unknown = record.endpoint;
-  if (typeof endpoint !== "string") {
-    throw new Error("invalid_subscription");
-  }
+  const endpoint = subscription.endpoint;
   const { error } = await supabaseAdmin.from("admin_push_subscriptions").upsert({
     admin_user_id: adminUserId,
     endpoint_hash: endpointHash(endpoint),
@@ -524,9 +536,11 @@ export async function deleteAdminPushSubscription(adminUserId: string, endpoint:
     .eq("admin_user_id", adminUserId).eq("endpoint_hash", endpointHash(endpoint));
 }
 
+type PushPayload = { title: string; body: string; tag: string; url: string; orderReference?: string };
+
 export type PushDeliveryResult = { pushServiceAccepted: number; removedExpired: number; failed: number };
 
-async function sendToAdmins(adminUserIds: string[], payload: Record<string, unknown>): Promise<PushDeliveryResult> {
+async function sendToAdmins(adminUserIds: Array<string>, payload: PushPayload): Promise<PushDeliveryResult> {
   const empty: PushDeliveryResult = { pushServiceAccepted: 0, removedExpired: 0, failed: 0 };
   if (adminUserIds.length === 0) {
     return empty;
@@ -538,22 +552,23 @@ async function sendToAdmins(adminUserIds: string[], payload: Record<string, unkn
   const keys = await getVapidKeys();
   const secret = requireSecret();
   const webPush = (await import("web-push")).default;
-  const options = {
+  const options: RequestOptions = {
     vapidDetails: { subject: `mailto:${STORE_CONTACT_EMAIL}`, publicKey: keys.publicKey, privateKey: keys.privateKey },
     TTL: 60,
-    urgency: "high" as const,
-    timeout: 5_000,
+    urgency: "high",
+    timeout: 5000,
   };
-  const result = { ...empty };
-  // Sequential keeps outbound requests well under the per-request limit.
-  for (const row of rows) {
+  // A sequential promise reduction keeps outbound requests below the platform limit.
+  return rows.reduce(async (previous, row) => {
+    const result = await previous;
     try {
-      const subscription = JSON.parse(decryptPushData(row.encrypted_subscription, secret));
-      await webPush.sendNotification(subscription, JSON.stringify(payload), options);
+      const subscription = pushSubscriptionSchema.parse(JSON.parse(decryptPushData(row.encrypted_subscription, secret)));
+      await webPush.sendNotification(subscription, new URLSearchParams({ title: payload.title, body: payload.body, tag: payload.tag, url: payload.url }).toString(), options);
       await supabaseAdmin.from("admin_push_subscriptions").update({ last_sent_at: new Date().toISOString() }).eq("id", row.id);
       result.pushServiceAccepted += 1;
     } catch (error) {
-      const statusCode: unknown = error !== null && typeof error === "object" && "statusCode" in error ? error.statusCode : null;
+      const parsedError = z.object({ statusCode: z.number() }).safeParse(error);
+      const statusCode = parsedError.success ? parsedError.data.statusCode : null;
       if (statusCode === 404 || statusCode === 410) {
         await supabaseAdmin.from("admin_push_subscriptions").delete().eq("id", row.id);
         result.removedExpired += 1;
@@ -561,11 +576,11 @@ async function sendToAdmins(adminUserIds: string[], payload: Record<string, unkn
         result.failed += 1;
       }
     }
-  }
-  return result;
+    return result;
+  }, Promise.resolve(empty));
 }
 
-export async function sendAdminTestPush(adminUserId: string): Promise<PushDeliveryResult> {
+export function sendAdminTestPush(adminUserId: string): Promise<PushDeliveryResult> {
   return sendToAdmins([adminUserId], {
     title: "Celestia · Test notification",
     body: "Admin push notifications are connected · إشعارات المسؤول متصلة",
@@ -574,13 +589,13 @@ export async function sendAdminTestPush(adminUserId: string): Promise<PushDelive
   });
 }
 
-export async function sendAdminNewOrderPush(order: { id: string; reference: string; customerName: string; items: OrderLine[] }): Promise<PushDeliveryResult> {
+export async function sendAdminNewOrderPush(order: { id: string; reference: string; customerName: string; items: Array<OrderLine> }): Promise<PushDeliveryResult> {
   const { data: admins } = await supabaseAdmin.from("user_roles").select("user_id").eq("role", "admin");
   const adminUserIds = (admins ?? []).map((row) => row.user_id);
   const products = order.items.map((item) => `${item.gameName} · ${item.itemLabel} × ${item.quantity}`).join(" | ");
   return sendToAdmins(adminUserIds, {
     title: "Celestia · New order / طلب جديد",
-    body: `${order.reference} · ${order.customerName}${products !== "" ? ` · ${products}` : ""}`,
+    body: `${order.reference} · ${order.customerName}${products === "" ? "" : ` · ${products}`}`,
     tag: `celestia-order-${order.id}`,
     url: `/admin/orders?search=${encodeURIComponent(order.reference)}`,
     orderReference: order.reference,

@@ -1,4 +1,5 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState } from 'react';
+import type { SubmitEvent, ReactNode } from 'react';
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
@@ -60,7 +61,7 @@ export default function AuthPage({ mode }: { mode: Mode }): ReactNode {
   usePageMeta(title, t.auth.signInSubtitle, t.meta.suffix);
   const query = `?next=${encodeURIComponent(next)}`;
 
-  const submit = async (event: FormEvent): Promise<void> => {
+  const submit = async (event: SubmitEvent): Promise<void> => {
     event.preventDefault();
     setBusy(true);
     setError("");
@@ -110,7 +111,7 @@ export default function AuthPage({ mode }: { mode: Mode }): ReactNode {
       setError(c.failed);
       return;
     }
-    if (result.redirected) {
+    if ((result.redirected ?? false)) {
       return;
     }
     navigate(next);
@@ -144,13 +145,13 @@ export default function AuthPage({ mode }: { mode: Mode }): ReactNode {
         <form onSubmit={(event) => void submit(event)} className={`grid gap-4 ${mode === "forgot" || mode === "reset" ? "mt-6" : ""}`}>
           {mode !== "reset" && (
             <label className="grid gap-1.5 text-sm font-semibold text-[hsl(var(--wine))]">{c.email}
-              <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} className={input} />
+              <input type="email" required autoComplete="email" value={email} onChange={(e) =>{  setEmail(e.target.value); }} className={input} />
             </label>
           )}
           {mode !== "forgot" && (
             <label className="grid gap-1.5 text-sm font-semibold text-[hsl(var(--wine))]">{mode === "reset" ? c.newPassword : c.password}
               <input type="password" required minLength={8} autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
-                value={password} onChange={(e) => setPassword(e.target.value)} className={input} />
+                value={password} onChange={(e) =>{  setPassword(e.target.value); }} className={input} />
             </label>
           )}
           {error !== "" && <p role="alert" className="text-sm text-destructive">{error}</p>}

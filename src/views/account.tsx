@@ -4,7 +4,7 @@ import { Link } from "@/lib/router-compat";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/lib/format";
 
-export default function AccountPage() {
+export default function AccountPage(): React.JSX.Element  {
   const { t, lang } = useI18n();
   const { isLoaded, isSignedIn, user } = useUser();
   const { signOut } = useClerk();
@@ -38,7 +38,7 @@ export default function AccountPage() {
   }
 
   const email = user.primaryEmailAddress;
-  const displayName = user.fullName || user.username || email?.emailAddress || t.auth.account;
+  const displayName = user.fullName ?? user.username ?? email?.emailAddress ?? t.auth.account;
   const verified = email?.verification?.status === "verified";
   const firstLetter = displayName.trim().charAt(0).toLocaleUpperCase(lang === "ar" ? "ar-DZ" : "en");
 
@@ -51,14 +51,14 @@ export default function AccountPage() {
       </header>
       <section className="soft-card mt-8 rounded-[2rem] p-6 sm:p-8" aria-label={t.auth.accountTitle}>
         <div className="flex items-center gap-4 border-b border-border/70 pb-6">
-          {user.imageUrl ? (
+          {((user.imageUrl) !== null && (user.imageUrl) !== "") ? (
             <img src={user.imageUrl} alt="" referrerPolicy="no-referrer" className="h-14 w-14 rounded-full border border-border object-cover" />
           ) : (
             <span aria-hidden="true" className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-secondary text-xl font-semibold text-[hsl(var(--wine))]">{firstLetter}</span>
           )}
           <div className="min-w-0">
             <h2 className="truncate text-xl font-semibold text-[hsl(var(--wine))]">{displayName}</h2>
-            {user.username && <p className="mt-1 truncate text-sm text-muted-foreground">@{user.username}</p>}
+            {((user.username) !== null && (user.username) !== "") && <p className="mt-1 truncate text-sm text-muted-foreground">@{user.username}</p>}
           </div>
         </div>
         <dl className="grid gap-4 pt-6 sm:grid-cols-[140px_1fr] sm:gap-x-5">

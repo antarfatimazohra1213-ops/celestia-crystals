@@ -57,11 +57,11 @@ export const Route = createFileRoute("/api/reviews/")({
         const normalized = [
           new Date().toISOString().slice(0, 10),
           String(parsed.data.rating),
-          parsed.data.comment.toLocaleLowerCase("en").replace(/\s+/g, " "),
+          parsed.data.comment.toLocaleLowerCase("en").replaceAll(/\s+/gu, " "),
           parsed.data.name.toLocaleLowerCase("en"),
           parsed.data.orderReference.toLocaleLowerCase("en"),
-        ].join("\u001f");
-        const duplicateHash = s.hmac(secret, clientHash, "\u001f", normalized);
+        ].join("\u001F");
+        const duplicateHash = s.hmac(secret, clientHash, "\u001F", normalized);
         const { data, error } = await supabaseAdmin.rpc("submit_customer_review", {
           _max_per_hour: MAX_REVIEWS_PER_HOUR,
           _review: {

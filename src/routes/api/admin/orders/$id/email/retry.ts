@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { RetryAdminOrderEmailBody, RetryAdminOrderEmailParams } from "@/lib/api-zod";
+import { RetryAdminOrderEmailBody, RetryAdminOrderEmailParams } from "@/lib/api-zod/generated/api";
 
 export const Route = createFileRoute("/api/admin/orders/$id/email/retry")({
   server: {
@@ -8,8 +8,8 @@ export const Route = createFileRoute("/api/admin/orders/$id/email/retry")({
         const s = await import("@/lib/store.server");
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const admin = await s.requireAdmin(request);
-        if (admin instanceof Response) {
-          return admin;
+        if (!admin.authorized) {
+          return admin.response;
         }
         const path = RetryAdminOrderEmailParams.safeParse({ id: params.id });
         const body = RetryAdminOrderEmailBody.safeParse(await s.readJson(request));

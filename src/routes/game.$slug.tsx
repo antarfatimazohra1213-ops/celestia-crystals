@@ -7,9 +7,9 @@ import { getGame } from "@/data/catalog";
 export const Route = createFileRoute("/game/$slug")({
   head: ({ params }) => {
     const game = getGame(params.slug);
-    return game !== undefined
-      ? pageHead(game.name, `Top up ${game.name} with Celestia Store in Algeria.`)
-      : pageHead("Game not found", "This game is not available at Celestia Store.");
+    return game === undefined
+      ? pageHead("Game not found", "This game is not available at Celestia Store.")
+      : pageHead(game.name, `Top up ${game.name} with Celestia Store in Algeria.`);
   },
   component: GameRoute,
 });

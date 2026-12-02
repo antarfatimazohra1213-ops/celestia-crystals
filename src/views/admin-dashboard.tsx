@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { Link } from "@/lib/router-compat";
 import { useClerk, useUser } from "@/lib/auth";
 import { useGetAdminOrderSummary } from "@/lib/api-client";
@@ -7,22 +8,18 @@ import AdminOrderPaymentSettings from "@/components/admin-order-payment-settings
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/lib/format";
 
-function adminErrorStatus(error: unknown): number {
-  if (error && typeof error === "object" && "status" in error) {
-    return Number(error.status) || 0;
-  }
-  return 0;
+const adminFailure = z.object({ status: z.number().default(0), data: z.object({ error: z.string() }).optional() });
+function adminErrorStatus(error: Error | null): number {
+  const parsed = adminFailure.safeParse(error);
+  return parsed.success ? parsed.data.status : 0;
+}
+function adminErrorCode(error: Error | null): string {
+  const parsed = adminFailure.safeParse(error);
+  return parsed.success ? parsed.data.data?.error ?? "" : "";
 }
 
-function adminErrorCode(error: unknown): string {
-  if (!error || typeof error !== "object" || !("data" in error)) return "";
-  const data = error.data;
-  return data && typeof data === "object" && "error" in data && typeof data.error === "string"
-    ? data.error
-    : "";
-}
 
-export default function AdminDashboardPage() {
+export default function AdminDashboardPage(): React.JSX.Element  {
   const { t } = useI18n();
   const { isLoaded, user } = useUser();
   const { signOut } = useClerk();

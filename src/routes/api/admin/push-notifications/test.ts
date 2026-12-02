@@ -6,8 +6,8 @@ export const Route = createFileRoute("/api/admin/push-notifications/test")({
       POST: async ({ request }) => {
         const s = await import("@/lib/store.server");
         const admin = await s.requireAdmin(request);
-        if (admin instanceof Response) {
-          return admin;
+        if (!admin.authorized) {
+          return admin.response;
         }
         try {
           const result = await s.sendAdminTestPush(admin.userId);

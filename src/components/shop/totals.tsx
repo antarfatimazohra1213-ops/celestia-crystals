@@ -2,7 +2,7 @@ import { useCart } from "@/lib/cart";
 import { formatDZD } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 
-export function TotalsList({ testPrefix }: { testPrefix: string }) {
+export function TotalsList({ testPrefix }: { testPrefix: string }): React.JSX.Element  {
   const { count, knownSubtotal, unpricedCount, total, lines } = useCart();
   const { t, lang } = useI18n();
   const priced = lines.length - unpricedCount;

@@ -22,25 +22,25 @@ function formatDate(value: string, lang: string): string {
   }).format(new Date(value));
 }
 
-export default function OrderStatusPage({ reference }: { reference: string }) {
+export default function OrderStatusPage({ reference }: { reference: string }): React.JSX.Element  {
   const { t, lang } = useI18n();
-  const [token, setToken] = useState(() => window.location.hash.slice(1));
+  const [token, setToken] = useState((): string  => window.location.hash.slice(1));
   const [copyResult, setCopyResult] = useState<"idle" | "ok" | "error">("idle");
   usePageMeta(t.meta.orderStatusTitle, t.meta.orderStatusDesc, t.meta.suffix);
 
   useEffect(() => {
-    const updateToken = () => setToken(window.location.hash.slice(1));
+    const updateToken = (): void  =>{  setToken(window.location.hash.slice(1)); };
     window.addEventListener("hashchange", updateToken);
-    return () => window.removeEventListener("hashchange", updateToken);
+    return (): void  =>{  window.removeEventListener("hashchange", updateToken); };
   }, []);
-  useEffect(() => {
-    if (token.length >= 40) saveOrderTrackingLink(reference, token);
+  useEffect((): void  => {
+    if (token.length >= 40) {saveOrderTrackingLink(reference, token);}
   }, [reference, token]);
 
   const query = useGetCustomerOrderStatus(reference, {
     query: {
       enabled: token.length >= 40,
-      refetchInterval: 2_000,
+      refetchInterval: 2000,
       refetchOnWindowFocus: true,
       retry: 1,
     },
@@ -52,12 +52,12 @@ export default function OrderStatusPage({ reference }: { reference: string }) {
 
   const title = t.orders[query.data?.status ?? "pending"];
   useOrderStatusNotice(query.data?.reference, query.data?.status);
-  const updatedAt = query.data?.updatedAt
+  const updatedAt = ((query.data?.updatedAt) !== undefined && (query.data?.updatedAt) !== "")
     ? formatDate(query.data.updatedAt, lang)
     : "";
-  const copyPrivateLink = async () => {
-    if (!token) return;
-    const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
+  const copyPrivateLink = async (): Promise<void>  => {
+    if (!token) {return;}
+    const basePath = import.meta.env.BASE_URL.replace(/\/$/u, "");
     const relativePath = buildOrderTrackingPath(reference, token);
     const privateUrl = new URL(`${basePath}${relativePath}`, window.location.origin).toString();
     try {
@@ -94,7 +94,7 @@ export default function OrderStatusPage({ reference }: { reference: string }) {
               {query.data.paymentMethod ? t.checkout.paymentOptions[query.data.paymentMethod] : t.orders.paymentMethodNotRecorded}
             </p>
             <p className="mt-4 text-xs font-semibold text-muted-foreground">{t.orders.paymentTime}</p>
-            <p className="mt-1 text-sm font-semibold" dir="ltr">{query.data.paymentTime || "—"}</p>
+            <p className="mt-1 text-sm font-semibold" dir="ltr">{((query.data.paymentTime) !== null && (query.data.paymentTime) !== "" ? (query.data.paymentTime) : "—")}</p>
             <p className="mt-4 text-xs font-semibold text-muted-foreground">{t.orders.paymentProof}</p>
             <p className="mt-1 text-sm font-semibold">
               {query.data.hasPaymentProof ? t.orders.paymentProofReceived : t.orders.paymentProofMissing}
@@ -104,7 +104,7 @@ export default function OrderStatusPage({ reference }: { reference: string }) {
               {title}
             </span>
             {query.data.status === "pending" && <p className="mt-4 text-sm text-muted-foreground">{t.orders.trackingPending}</p>}
-            {query.data.status === "rejected" && query.data.rejectionReason && (
+            {query.data.status === "rejected" && query.data.rejectionReason !== null && query.data.rejectionReason !== "" && (
               <div role="status" className="mt-4 rounded-2xl bg-red-50 p-4 text-start text-sm text-red-900">
                 <p className="font-bold">{t.orders.rejectionReason}</p>
                 <p className="mt-1 whitespace-pre-wrap break-words" dir="auto">{query.data.rejectionReason}</p>
@@ -119,8 +119,8 @@ export default function OrderStatusPage({ reference }: { reference: string }) {
                     <p className="font-bold">{lang === "ar" ? item.gameNameAr ?? item.gameName : item.gameName} · {lang === "ar" ? item.itemLabelAr ?? item.itemLabel : item.itemLabel} × <bdi>{item.quantity}</bdi></p>
                     <dl className="mt-3 grid gap-2 text-xs sm:grid-cols-2">
                       <div><dt className="text-muted-foreground">{t.orders.playerId}</dt><dd className="font-semibold" dir="ltr">{item.playerId}</dd></div>
-                      {item.server && <div><dt className="text-muted-foreground">{t.orders.server}</dt><dd className="font-semibold">{item.server}</dd></div>}
-                      {item.platform && <div><dt className="text-muted-foreground">{t.orders.platform}</dt><dd className="font-semibold">{item.platform}</dd></div>}
+                      {((item.server) !== null && (item.server) !== "") && <div><dt className="text-muted-foreground">{t.orders.server}</dt><dd className="font-semibold">{item.server}</dd></div>}
+                      {((item.platform) !== null && (item.platform) !== "") && <div><dt className="text-muted-foreground">{t.orders.platform}</dt><dd className="font-semibold">{item.platform}</dd></div>}
                       <div><dt className="text-muted-foreground">{t.orders.unitPrice}</dt><dd className="font-semibold">{item.unitDzd === null ? t.price.onRequest : formatDZD(item.unitDzd, lang)}</dd></div>
                       <div><dt className="text-muted-foreground">{t.orders.lineTotal}</dt><dd className="font-semibold">{item.lineTotalDzd === null ? t.price.onRequest : formatDZD(item.lineTotalDzd, lang)}</dd></div>
                     </dl>

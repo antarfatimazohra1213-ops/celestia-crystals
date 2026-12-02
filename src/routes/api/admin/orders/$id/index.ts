@@ -1,5 +1,6 @@
+import { z } from "zod";
 import { createFileRoute } from "@tanstack/react-router";
-import { UpdateAdminOrderStatusBody, UpdateAdminOrderStatusParams } from "@/lib/api-zod";
+import { UpdateAdminOrderStatusBody, UpdateAdminOrderStatusParams } from "@/lib/api-zod/generated/api";
 
 export const Route = createFileRoute("/api/admin/orders/$id/")({
   server: {
@@ -8,8 +9,8 @@ export const Route = createFileRoute("/api/admin/orders/$id/")({
         const s = await import("@/lib/store.server");
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const admin = await s.requireAdmin(request);
-        if (admin instanceof Response) {
-          return admin;
+        if (!admin.authorized) {
+          return admin.response;
         }
         const path = UpdateAdminOrderStatusParams.safeParse({ id: params.id });
         const body = UpdateAdminOrderStatusBody.safeParse(await s.readJson(request));
@@ -24,17 +25,18 @@ export const Route = createFileRoute("/api/admin/orders/$id/")({
           _reason: body.data.rejectionReason ?? "",
           _actor: admin.userId,
         });
-        if (error !== null || data === null || typeof data !== "object" || Array.isArray(data)) {
+        const result = z.object({ kind: z.string(), to_accepted: z.boolean().optional(), to_completed: z.boolean().optional() }).safeParse(data);
+        if (error !== null || !result.success) {
           return s.errorResponse("orders_unavailable", 503);
         }
-        if (data["kind"] === "not_found") {
+        if (result.data.kind === "not_found") {
           return s.errorResponse("order_not_found", 404);
         }
-        if (data["to_accepted"] === true) {
-          await s.processOrderEmail(path.data.id, "accepted").catch(() => undefined);
+        if (result.data.to_accepted === true) {
+          await s.processOrderEmail(path.data.id, "accepted").catch(() => {});
         }
-        if (data["to_completed"] === true) {
-          await s.processOrderEmail(path.data.id, "completed").catch(() => undefined);
+        if (result.data.to_completed === true) {
+          await s.processOrderEmail(path.data.id, "completed").catch(() => {});
         }
         const order = await s.adminOrderResponse(path.data.id);
         if (order === null) {

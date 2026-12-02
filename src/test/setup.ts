@@ -2,7 +2,7 @@ import "@testing-library/jest-dom/vitest";
 
 Object.defineProperty(window, "scrollTo", {
   writable: true,
-  value: () => {},
+  value: (): void  => {},
 });
 
 Object.defineProperty(window, "matchMedia", {
@@ -11,10 +11,10 @@ Object.defineProperty(window, "matchMedia", {
     matches: false,
     media: query,
     onchange: null,
-    addListener: () => {},
-    removeListener: () => {},
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    dispatchEvent: () => {},
+    addListener: (): void  => {},
+    removeListener: (): void  => {},
+    addEventListener: (): void  => {},
+    removeEventListener: (): void  => {},
+    dispatchEvent: (): void  => {},
   }),
 });

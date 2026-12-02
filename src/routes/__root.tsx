@@ -11,7 +11,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Toaster } from "@/components/ui/toaster";
+import { Toaster } from "@/components/ui/sonner";
 import { ErrorBoundary, type ErrorFallbackProps } from "@/components/error-boundary";
 import { Layout } from "@/components/shop/layout";
 import { CartProvider } from "@/lib/cart";
@@ -28,7 +28,7 @@ function NotFoundComponent(): ReactNode {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
+  useEffect((): void  => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
@@ -43,7 +43,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
-            onClick={() => {
+            onClick={(): void  => {
               router.invalidate();
               reset();
             }}

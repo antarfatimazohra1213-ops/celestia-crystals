@@ -1,10 +1,11 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { z } from "zod";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import type { Session, User } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { setAuthTokenGetter } from "@/lib/api-client";
 
-/** Shape kept close to the storefront's previous account object so screens stay unchanged. */
+/* Shape kept close to the storefront's previous account object so screens stay unchanged. */
 export type StoreUser = {
   id: string;
   fullName: string | null;
@@ -20,12 +21,13 @@ const AuthContext = createContext<AuthState>({ isLoaded: false, session: null })
 
 function metadataText(user: User, key: string): string | null {
   const value: unknown = user.user_metadata[key];
-  return typeof value === "string" && value.trim() !== "" ? value.trim() : null;
+  const parsed = z.string().trim().min(1).safeParse(value);
+  return parsed.success ? parsed.data : null;
 }
 
 function toStoreUser(user: User): StoreUser {
   const fullName = metadataText(user, "full_name") ?? metadataText(user, "name");
-  const firstName = fullName !== null ? (fullName.split(/\s+/)[0] ?? null) : null;
+  const firstName = fullName === null ? null : (fullName.split(/\s+/u)[0] ?? null);
   const email = user.email ?? null;
   return {
     id: user.id,
@@ -33,9 +35,9 @@ function toStoreUser(user: User): StoreUser {
     firstName,
     username: null,
     imageUrl: metadataText(user, "avatar_url") ?? metadataText(user, "picture"),
-    primaryEmailAddress: email !== null
-      ? { emailAddress: email, verification: { status: user.email_confirmed_at !== undefined && user.email_confirmed_at !== null ? "verified" : "unverified" } }
-      : null,
+    primaryEmailAddress: email === null
+      ? null
+      : { emailAddress: email, verification: { status: user.email_confirmed_at !== undefined && user.email_confirmed_at !== null ? "verified" : "unverified" } },
   };
 }
 
@@ -45,23 +47,19 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactNode {
   const previousUserId = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
-    setAuthTokenGetter(async () => {
-      const { data } = await supabase.auth.getSession();
-      return data.session?.access_token ?? null;
-    });
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setState({ isLoaded: true, session });
     });
     void supabase.auth.getSession().then(({ data }) => {
       setState({ isLoaded: true, session: data.session });
+      return null;
     });
-    return () => {
+    return (): void  => {
       listener.subscription.unsubscribe();
-      setAuthTokenGetter(null);
     };
   }, []);
 
-  useEffect(() => {
+  useEffect((): void  => {
     if (!state.isLoaded) {
       return;
     }
@@ -78,12 +76,13 @@ export function AuthProvider({ children }: { children: ReactNode }): ReactNode {
 export function useUser(): { isLoaded: boolean; isSignedIn: boolean; user: StoreUser | null } {
   const { isLoaded, session } = useContext(AuthContext);
   return useMemo(() => {
-    const user = session !== null ? toStoreUser(session.user) : null;
+    const user = session === null ? null : toStoreUser(session.user);
     return { isLoaded, isSignedIn: user !== null, user };
   }, [isLoaded, session]);
 }
 
-export function useClerk(): { signOut: (options?: { redirectUrl?: string }) => Promise<void> } {
+type StoreSignOut = { signOut: (options?: { redirectUrl?: string }) => Promise<void> };
+export function useClerk(): StoreSignOut {
   return {
     signOut: async (options) => {
       await supabase.auth.signOut();
@@ -92,14 +91,16 @@ export function useClerk(): { signOut: (options?: { redirectUrl?: string }) => P
   };
 }
 
-/** Signs out a signed-in account the server does not recognise as a store administrator. */
+/* Signs out a signed-in account the server does not recognise as a store administrator. */
 export function AdminSessionGuard(): null {
   const { isLoaded, session } = useContext(AuthContext);
   const userId = session?.user.id ?? null;
   const token = session?.access_token ?? null;
   useEffect(() => {
     if (!isLoaded || token === null) {
-      return;
+      return () => {
+        /* No listener was registered. */
+      };
     }
     let active = true;
     void fetch("/api/admin/access", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" })
@@ -108,18 +109,19 @@ export function AdminSessionGuard(): null {
           await supabase.auth.signOut();
           window.location.assign("/sign-in?not_admin=1");
         }
+        return null;
       })
-      .catch(() => {
+      .catch((): void  => {
         // A temporary network failure must not sign out the administrator.
       });
-    return () => {
+    return (): void  => {
       active = false;
     };
   }, [isLoaded, userId, token]);
   return null;
 }
 
-/** Downloads a private payment receipt with the administrator's session. */
+/* Downloads a private payment receipt with the administrator's session. */
 export async function downloadPaymentProof(orderId: string, fileName: string): Promise<void> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;

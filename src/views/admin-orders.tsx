@@ -1,16 +1,16 @@
+type AdminOrderFilter = { page: number; status?: CustomerOrderStatusValue; search?: string };
+type AdminOrderUpdate = { status: CustomerOrderStatusValue; rejectionReason?: string };
+import { z } from "zod";
 import { useState } from "react";
 import { Link } from "@/lib/router-compat";
 import { useClerk, useUser, downloadPaymentProof } from "@/lib/auth";
-import {
-  useGetAdminOrders,
-  updateAdminOrderStatus,
-  type CustomerOrderStatusValue,
-} from "@/lib/api-client";
+import { useGetAdminOrders, updateAdminOrderStatus } from '@/lib/api-client';
+import type { CustomerOrderStatusValue } from '@/lib/api-client';
 import { useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@/lib/i18n";
 import { formatDZD, usePageMeta } from "@/lib/format";
 
-const STATUS_OPTIONS: CustomerOrderStatusValue[] = ["pending", "accepted", "processing", "completed", "rejected"];
+const STATUS_OPTIONS: Array<CustomerOrderStatusValue> = ["pending", "accepted", "processing", "completed", "rejected"];
 const FILTER_OPTIONS: Array<CustomerOrderStatusValue | "all"> = ["all", ...STATUS_OPTIONS];
 const STATUS_STYLES: Record<CustomerOrderStatusValue, string> = {
   pending: "bg-secondary text-[hsl(var(--wine))]",
@@ -20,19 +20,14 @@ const STATUS_STYLES: Record<CustomerOrderStatusValue, string> = {
   rejected: "bg-red-100 text-red-900",
 };
 
-function adminErrorStatus(error: unknown): number {
-  if (error && typeof error === "object" && "status" in error) {
-    return Number(error.status) || 0;
-  }
-  return 0;
+const adminFailure = z.object({ status: z.number().default(0), data: z.object({ error: z.string() }).optional() });
+function adminErrorStatus(error: Error | null): number {
+  const parsed = adminFailure.safeParse(error);
+  return parsed.success ? parsed.data.status : 0;
 }
-
-function adminErrorCode(error: unknown): string {
-  if (!error || typeof error !== "object" || !("data" in error)) return "";
-  const data = error.data;
-  return data && typeof data === "object" && "error" in data && typeof data.error === "string"
-    ? data.error
-    : "";
+function adminErrorCode(error: Error | null): string {
+  const parsed = adminFailure.safeParse(error);
+  return parsed.success ? parsed.data.data?.error ?? "" : "";
 }
 
 function formatDate(value: string, lang: string): string {
@@ -42,48 +37,45 @@ function formatDate(value: string, lang: string): string {
   }).format(new Date(value));
 }
 
-export default function AdminOrdersPage() {
+export default function AdminOrdersPage(): React.JSX.Element  {
   const { t, lang } = useI18n();
   const { isLoaded, user } = useUser();
   const { signOut } = useClerk();
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<CustomerOrderStatusValue | "all">("all");
-  const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get("search")?.slice(0, 24) ?? "");
+  const [search, setSearch] = useState((): string  => new URLSearchParams(window.location.search).get("search")?.slice(0, 24) ?? "");
   const [page, setPage] = useState(1);
   const [busyId, setBusyId] = useState("");
   const [actionError, setActionError] = useState("");
   const [rejectionDrafts, setRejectionDrafts] = useState<Record<string, string>>({});
-  const params = {
-    page,
-    ...(status === "all" ? {} : { status }),
-    ...(search.trim() ? { search: search.trim() } : {}),
-  };
+  const params: AdminOrderFilter = { page };
+  if (status !== "all") { params.status = status; }
+  if (search.trim() !== "") { params.search = search.trim(); }
   const query = useGetAdminOrders(params, {
     query: { enabled: isLoaded && Boolean(user) },
     request: { cache: "no-store" },
   });
   usePageMeta(t.meta.adminOrdersTitle, t.meta.adminOrdersDesc, t.meta.suffix);
 
-  const changeStatus = async (id: string, next: CustomerOrderStatusValue) => {
+  const changeStatus = async (id: string, next: CustomerOrderStatusValue): Promise<void>  => {
     setBusyId(id);
     setActionError("");
     try {
-      await updateAdminOrderStatus(id, {
-        status: next,
-        ...(rejectionDrafts[id] === undefined ? {} : { rejectionReason: rejectionDrafts[id] }),
-      });
+      const update: AdminOrderUpdate = { status: next };
+      const reason = rejectionDrafts[id];
+      if (reason !== undefined) { update.rejectionReason = reason; }
+      await updateAdminOrderStatus(id, update);
       await queryClient.invalidateQueries({ queryKey: ["/api/admin/orders"] });
       await queryClient.invalidateQueries({
-        predicate: (query) => typeof query.queryKey[0] === "string"
-          && query.queryKey[0].startsWith("/api/orders/"),
+        predicate: (cachedQuery) => cachedQuery.queryKey.some((key) => z.string().startsWith("/api/orders/").safeParse(key).success),
       });
       setRejectionDrafts((current) => {
         const nextDrafts = { ...current };
-        delete nextDrafts[id];
-        return nextDrafts;
+        return Object.fromEntries(Object.entries(nextDrafts).filter(([key]) => key !== id));
+
       });
     } catch (error) {
-      setActionError(adminErrorStatus(error) === 409
+      setActionError((adminFailure.safeParse(error).data?.status ?? 0) === 409
         ? t.orders.invalidTransition
         : t.orders.updateError);
     } finally {
@@ -171,7 +163,7 @@ export default function AdminOrdersPage() {
             <span>{t.orders.allStatuses}</span>
             <select
               value={status}
-              onChange={(event) => { setStatus(event.target.value as CustomerOrderStatusValue | "all"); setPage(1); }}
+              onChange={(event) => { setStatus(z.enum(["pending", "accepted", "processing", "completed", "rejected", "all"]).parse(event.target.value)); setPage(1); }}
               className="h-11 rounded-full border border-input bg-card px-4 text-base font-normal md:text-sm"
               aria-label={t.orders.allStatuses}
             >
@@ -204,13 +196,13 @@ export default function AdminOrdersPage() {
               <dl className="mt-5 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
                 <div><dt className="text-xs text-muted-foreground">{t.orders.customer}</dt><dd className="mt-0.5 font-semibold">{order.customerName}</dd></div>
                 <div><dt className="text-xs text-muted-foreground">{t.orders.phone}</dt><dd className="mt-0.5 font-semibold" dir="ltr">{order.customerPhone || t.orders.phoneNotProvided}</dd></div>
-                <div><dt className="text-xs text-muted-foreground">{t.orders.email}</dt><dd className="mt-0.5 break-all font-semibold">{order.customerEmail || t.orders.emailNotProvided}</dd></div>
+                <div><dt className="text-xs text-muted-foreground">{t.orders.email}</dt><dd className="mt-0.5 break-all font-semibold">{((order.customerEmail) !== null && (order.customerEmail) !== "" ? (order.customerEmail) : t.orders.emailNotProvided)}</dd></div>
                 <div><dt className="text-xs text-muted-foreground">{t.orders.paymentMethod}</dt><dd className="mt-0.5 font-semibold">{order.paymentMethod ? t.checkout.paymentOptions[order.paymentMethod] : t.orders.paymentMethodNotRecorded}</dd></div>
-                <div><dt className="text-xs text-muted-foreground">{t.orders.paymentTime}</dt><dd className="mt-0.5 font-semibold" dir="ltr">{order.paymentTime || "—"}</dd></div>
+                <div><dt className="text-xs text-muted-foreground">{t.orders.paymentTime}</dt><dd className="mt-0.5 font-semibold" dir="ltr">{((order.paymentTime) !== null && (order.paymentTime) !== "" ? (order.paymentTime) : "—")}</dd></div>
                 <div>
                   <dt className="text-xs text-muted-foreground">{t.orders.paymentProof}</dt>
                   <dd className="mt-0.5 font-semibold">
-                    {order.paymentProofFileName ? (
+                    {((order.paymentProofFileName) !== null && (order.paymentProofFileName) !== "") ? (
                       <a href={`/api/admin/orders/${encodeURIComponent(order.id)}/payment-proof`}
                         onClick={(event) => { event.preventDefault(); void downloadPaymentProof(order.id, order.paymentProofFileName ?? "payment-receipt"); }}
                         className="break-all text-[hsl(var(--rose))] underline" data-testid={`link-admin-payment-proof-${order.id}`}>
@@ -255,8 +247,8 @@ export default function AdminOrdersPage() {
                       <p className="font-bold">{lang === "ar" ? item.gameNameAr ?? item.gameName : item.gameName} · {lang === "ar" ? item.itemLabelAr ?? item.itemLabel : item.itemLabel} × {item.quantity}</p>
                       <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
                         <span>{t.orders.playerId}: <bdi dir="ltr">{item.playerId}</bdi></span>
-                        {item.server && <span>{t.orders.server}: {item.server}</span>}
-                        {item.platform && <span>{t.orders.platform}: {item.platform}</span>}
+                        {((item.server) !== null && (item.server) !== "") && <span>{t.orders.server}: {item.server}</span>}
+                        {((item.platform) !== null && (item.platform) !== "") && <span>{t.orders.platform}: {item.platform}</span>}
                         <span>{t.orders.unitPrice}: {item.unitDzd === null ? t.price.onRequest : formatDZD(item.unitDzd, lang)}</span>
                         <span>{t.orders.lineTotal}: {item.lineTotalDzd === null ? t.price.onRequest : formatDZD(item.lineTotalDzd, lang)}</span>
                       </div>
@@ -277,7 +269,7 @@ export default function AdminOrdersPage() {
                 </ol>
               </section>
 
-              {order.note && <p className="mt-4 whitespace-pre-wrap break-words text-sm"><span className="font-bold">{t.orders.customerNote}: </span>{order.note}</p>}
+              {((order.note) !== null && (order.note) !== "") && <p className="mt-4 whitespace-pre-wrap break-words text-sm"><span className="font-bold">{t.orders.customerNote}: </span>{order.note}</p>}
 
               <div className="mt-5 border-t border-border pt-4">
                 <label htmlFor={`rejection-reason-${order.id}`} className="text-xs font-bold text-muted-foreground">
@@ -285,7 +277,7 @@ export default function AdminOrdersPage() {
                 </label>
                 <textarea id={`rejection-reason-${order.id}`}
                   value={rejectionDrafts[order.id] ?? order.rejectionReason ?? ""}
-                  onChange={(event) => setRejectionDrafts((current) => ({ ...current, [order.id]: event.target.value }))}
+                  onChange={(event) =>{  setRejectionDrafts((current) => ({ ...current, [order.id]: event.target.value })); }}
                   maxLength={2000} rows={3} disabled={Boolean(busyId)}
                   className="form-input mt-2 resize-y"
                   aria-describedby={`rejection-help-${order.id}`} />
@@ -313,10 +305,10 @@ export default function AdminOrdersPage() {
 
       {result && result.totalPages > 1 && (
         <nav className="mt-6 flex items-center justify-center gap-4" aria-label={t.orders.ordersTitle}>
-          <button type="button" disabled={page <= 1} onClick={() => setPage((value) => Math.max(1, value - 1))}
+          <button type="button" disabled={page <= 1} onClick={(): void  =>{  setPage((value) => Math.max(1, value - 1)); }}
             className="btn-outline rounded-full px-5 py-2.5 text-sm font-bold disabled:opacity-50">{t.orders.previous}</button>
           <span className="text-sm text-muted-foreground">{t.orders.page(result.page, result.totalPages)}</span>
-          <button type="button" disabled={page >= result.totalPages} onClick={() => setPage((value) => value + 1)}
+          <button type="button" disabled={page >= result.totalPages} onClick={(): void  =>{  setPage((value) => value + 1); }}
             className="btn-outline rounded-full px-5 py-2.5 text-sm font-bold disabled:opacity-50">{t.orders.next}</button>
         </nav>
       )}

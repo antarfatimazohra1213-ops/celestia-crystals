@@ -3,7 +3,7 @@ import { usePageMeta } from "@/lib/format";
 import { ReviewForm } from "@/components/shop/review-form";
 import { ApprovedReviews } from "@/components/shop/reviews";
 
-export default function ReviewsPage() {
+export default function ReviewsPage(): React.JSX.Element  {
   const { t } = useI18n();
   usePageMeta(t.meta.reviewsTitle, t.meta.reviewsDesc, t.meta.suffix);
 

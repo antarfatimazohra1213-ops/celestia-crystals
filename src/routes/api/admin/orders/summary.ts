@@ -7,8 +7,8 @@ export const Route = createFileRoute("/api/admin/orders/summary")({
         const s = await import("@/lib/store.server");
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const admin = await s.requireAdmin(request);
-        if (admin instanceof Response) {
-          return admin;
+        if (!admin.authorized) {
+          return admin.response;
         }
         const { count, error } = await supabaseAdmin.from("customer_orders").select("id", { count: "exact", head: true });
         if (error !== null) {

@@ -1,7 +1,8 @@
-import { forwardRef, type AnchorHTMLAttributes, type MouseEvent } from "react";
+import { forwardRef } from 'react';
+import type { AnchorHTMLAttributes, MouseEvent } from 'react';
 import { useParams as useRouterParams, useRouter, useRouterState } from "@tanstack/react-router";
 
-/**
+/*
  * Small adapter that keeps the storefront's original link/location API
  * (href strings with query text) on top of TanStack Router.
  */

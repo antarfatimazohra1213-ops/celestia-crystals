@@ -6,13 +6,13 @@ import { useI18n } from "@/lib/i18n";
 export function useOrderStatusNotice(
   reference: string | undefined,
   status: CustomerOrderStatusValue | undefined,
-) {
+): void  {
   const previous = useRef<{ reference: string; status: CustomerOrderStatusValue } | null>(null);
   const { toast } = useToast();
   const { t } = useI18n();
 
-  useEffect(() => {
-    if (!reference || !status) return;
+  useEffect((): void  => {
+    if (!((reference) !== undefined && (reference) !== "") || !status) {return;}
     if (previous.current?.reference === reference && previous.current.status !== status) {
       toast({
         title: `${t.orders.orderReference}: ${reference}`,

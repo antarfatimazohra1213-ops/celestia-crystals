@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useParams } from "@/lib/router-compat";
 import { ArrowLeft, Info, ShieldCheck, ShoppingBag } from "lucide-react";
-import { getGame, isPriced, type Game, type Package } from "@/data/catalog";
+import { getGame, isPriced } from '@/data/catalog';
+import type { Game, Package } from '@/data/catalog';
 import { img } from "@/config";
 import { useCart } from "@/lib/cart";
 import { useI18n } from "@/lib/i18n";
@@ -29,9 +30,9 @@ function PackageCard({ game, pkg }: { game: Game; pkg: Package }) {
         <p className="text-sm font-bold text-[hsl(var(--wine))]">{name}</p>
         <p className={`text-xs font-semibold ${isPriced(pkg) ? "text-foreground" : "text-[hsl(var(--rose))]"}`} data-testid={`text-price-${pkg.id}`}><bdi>{priceLabel(pkg.priceDzd, lang)}</bdi></p>
         <div className="mt-auto flex flex-col gap-2">
-          <QtyStepper size="sm" value={qty} onChange={(n) => setQty(Math.min(10, Math.max(1, n)))} label={t.game.qtyFor(name)} id={pkg.id} />
+          <QtyStepper size="sm" value={qty} onChange={(n) =>{  setQty(Math.min(10, Math.max(1, n))); }} label={t.game.qtyFor(name)} id={pkg.id} />
           <button type="button" data-testid={`button-add-${pkg.id}`}
-            onClick={() => { add(game.slug, pkg.id, qty); toast({ title: t.game.added, description: t.game.addedDesc(`${game.name} · ${name}`, qty) }); setQty(1); }}
+            onClick={(): void  => { add(game.slug, pkg.id, qty); toast({ title: t.game.added, description: t.game.addedDesc(`${game.name} · ${name}`, qty) }); setQty(1); }}
             className="btn-rose inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-bold transition active:scale-[0.98] sm:text-sm">
             <ShoppingBag className="h-4 w-4" />{t.game.add}
           </button>
@@ -41,12 +42,12 @@ function PackageCard({ game, pkg }: { game: Game; pkg: Package }) {
   );
 }
 
-export default function GamePage() {
+export default function GamePage(): React.JSX.Element  {
   const { slug = "" } = useParams();
   const game = getGame(slug);
   const { t, l } = useI18n();
   usePageMeta(game ? `${game.name} — ${l(game.currency)}` : t.meta.notFoundTitle, game ? t.meta.gameDesc(game.name, l(game.currency)) : t.notFound.body, t.meta.suffix);
-  if (!game) return <NotFound />;
+  if (!game) {return <NotFound />;}
   return (
     <>
       <section className="hero-wash">

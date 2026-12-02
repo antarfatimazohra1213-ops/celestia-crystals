@@ -8,7 +8,7 @@ export type OrderStatusEmailData = {
   customerName: string;
   customerEmail: string;
   customerLanguage: string;
-  items: CustomerOrderLine[];
+  items: Array<CustomerOrderLine>;
   requestedTotalDzd: number | null;
   paymentMethod: string | null;
   updatedAt: Date;
@@ -145,11 +145,11 @@ const COPY: Record<"en" | "ar", Record<OrderEmailEvent, EmailCopy>> = {
   },
 };
 
-const PAYMENT_METHOD_LABELS: Record<string, string> = {
+const PAYMENT_METHOD_LABELS = new Map<string, string>(Object.entries({
   baridimob: "BaridiMob",
   ccp: "CCP",
   binance: "Binance",
-};
+} satisfies Record<string, string>));
 
 const escapeHtml = (value: string): string => value
   .replaceAll("&", "&amp;")
@@ -159,7 +159,7 @@ const escapeHtml = (value: string): string => value
   .replaceAll("'", "&#39;");
 
 function formatDzd(value: number | null, lang: "en" | "ar"): string {
-  if (value === null) return lang === "ar" ? "سيُؤكَّد لاحقًا" : "To be confirmed";
+  if (value === null) {return lang === "ar" ? "سيُؤكَّد لاحقًا" : "To be confirmed";}
   const amount = new Intl.NumberFormat(lang === "ar" ? "ar-DZ" : "en-DZ").format(value);
   return lang === "ar" ? `${amount} د.ج` : `${amount} DZD`;
 }
@@ -172,8 +172,8 @@ export function buildOrderStatusEmail(
   const language = order.customerLanguage === "ar" ? "ar" : "en";
   const copy = COPY[language][event];
   const statusLabel = event === "accepted" ? copy.accepted : copy.completed;
-  const paymentMethod = order.paymentMethod
-    ? PAYMENT_METHOD_LABELS[order.paymentMethod] ?? order.paymentMethod
+  const paymentMethod = ((order.paymentMethod) !== null && (order.paymentMethod) !== "")
+    ? PAYMENT_METHOD_LABELS.get(order.paymentMethod) ?? order.paymentMethod
     : language === "ar" ? "غير مسجلة" : "Not recorded";
   const date = new Intl.DateTimeFormat(language === "ar" ? "ar-DZ" : "en-DZ", {
     dateStyle: "long",
@@ -184,7 +184,7 @@ export function buildOrderStatusEmail(
     game: language === "ar" ? item.gameNameAr ?? item.gameName : item.gameName,
     package: language === "ar" ? item.itemLabelAr ?? item.itemLabel : item.itemLabel,
     uid: item.playerId,
-    server: item.server || "—",
+    server: ((item.server) !== null && (item.server) !== "" ? (item.server) : "—"),
     quantity: String(item.quantity),
     unitPrice: item.unitDzd === null
       ? (language === "ar" ? "السعر عند الطلب" : "Price on request")
@@ -243,7 +243,7 @@ export function buildOrderStatusEmail(
     <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:620px;margin:0 auto;background:#fffdfc;border:1px solid #f0dce2;border-radius:20px;overflow:hidden">
       <tr><td style="padding:28px 30px;background:#fbeaf0;border-bottom:1px solid #f0dce2">
         <div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#a74467;font-weight:700">Celestia Store</div>
-        <h1 style="margin:12px 0 0;font-size:25px;line-height:1.4;color:#642d43">${escapeHtml(copy.subject.replace(/^Celestia\s*[—-]\s*/i, ""))}</h1>
+        <h1 style="margin:12px 0 0;font-size:25px;line-height:1.4;color:#642d43">${escapeHtml(copy.subject.replace(/^Celestia\s*[—-]\s*/iu, ""))}</h1>
       </td></tr>
       <tr><td style="padding:28px 30px">
         <p style="margin:0 0 10px;font-size:16px">${escapeHtml(copy.greeting(order.customerName))}</p>

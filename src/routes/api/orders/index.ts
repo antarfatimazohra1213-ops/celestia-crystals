@@ -1,5 +1,6 @@
+import { z } from "zod";
 import { createFileRoute } from "@tanstack/react-router";
-import { CreateCustomerOrderBody } from "@/lib/api-zod";
+import { CreateCustomerOrderBody } from "@/lib/api-zod/generated/api";
 import { inputHasConsistentEstimate, SECRET_LIKE_INPUT } from "@/lib/order-rules";
 
 const MAX_ORDER_REQUESTS_PER_HOUR = 10;
@@ -10,7 +11,7 @@ export const Route = createFileRoute("/api/orders/")({
       POST: async ({ request }) => {
         const {
           clientFingerprint, errorResponse, hashToken, json, makeReference, newTrackingToken, readJson, sameOrigin, sessionSecret,
-          sendAdminNewOrderPush,
+          sendAdminNewOrderPush, orderLines,
         } = await import("@/lib/store.server");
         if (!sameOrigin(request)) {
           return errorResponse("forbidden", 403);
@@ -30,13 +31,13 @@ export const Route = createFileRoute("/api/orders/")({
         const customerName = input.customerName.trim();
         const customerPhone = input.customerPhone.trim();
         const customerEmail = input.customerEmail?.trim() ?? "";
-        const phoneDigits = customerPhone.replace(/\D/g, "");
+        const phoneDigits = customerPhone.replaceAll(/\D/gu, "");
         const note = input.note.trim();
         const invalidName = customerName.length < 2 || customerName.length > 80 || SECRET_LIKE_INPUT.test(customerName);
         const invalidPhone = customerPhone.length > 0
-          && (phoneDigits.length < 8 || phoneDigits.length > 15 || !/^\+?[0-9 ()-]{8,24}$/.test(customerPhone));
+          && (phoneDigits.length < 8 || phoneDigits.length > 15 || !/^\+?[0-9 ()-]{8,24}$/u.test(customerPhone));
         const invalidEmail = customerEmail.length > 254
-          || (customerEmail.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail));
+          || (customerEmail.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(customerEmail));
         if (invalidName || invalidPhone || invalidEmail || SECRET_LIKE_INPUT.test(note) || !inputHasConsistentEstimate(input)) {
           return errorResponse("invalid_order", 400);
         }
@@ -62,19 +63,20 @@ export const Route = createFileRoute("/api/orders/")({
             client_hash: clientFingerprint(request, secret),
           },
         });
-        if (error !== null || data === null || typeof data !== "object" || Array.isArray(data)) {
+        const result = z.object({ limited: z.boolean(), id: z.string().optional(), reference: z.string().optional() }).safeParse(data);
+        if (error !== null || !result.success) {
           return errorResponse("orders_unavailable", 503);
         }
-        if (data["limited"] === true) {
+        if (result.data.limited) {
           return errorResponse("too_many_orders", 429);
         }
-        const id = data["id"];
-        const reference = data["reference"];
-        if (typeof id !== "string" || typeof reference !== "string") {
+        const id = result.data.id;
+        const reference = result.data.reference;
+        if (id === undefined || reference === undefined) {
           return errorResponse("orders_unavailable", 503);
         }
         try {
-          await sendAdminNewOrderPush({ id, reference, customerName, items: input.items });
+          await sendAdminNewOrderPush({ id, reference, customerName, items: orderLines(input.items) });
         } catch {
           // Push alerts are best effort; the order is already saved.
         }

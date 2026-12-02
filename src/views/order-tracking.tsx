@@ -5,10 +5,8 @@ import { useI18n } from "@/lib/i18n";
 import { formatDZD, usePageMeta } from "@/lib/format";
 import { buildOrderTrackingPath } from "@/lib/order-request";
 import { useOrderStatusNotice } from "@/hooks/use-order-status-notice";
-import {
-  readSavedOrderTrackingLinks,
-  type SavedOrderTrackingLink,
-} from "@/lib/order-tracking";
+import { readSavedOrderTrackingLinks } from '@/lib/order-tracking';
+import type { SavedOrderTrackingLink } from '@/lib/order-tracking';
 
 const STATUS_STYLES = {
   pending: "bg-secondary text-[hsl(var(--wine))]",
@@ -34,7 +32,7 @@ function SavedOrderCard({
   const query = useGetCustomerOrderStatus(entry.reference, {
     query: {
       enabled: entry.token.length >= 40,
-      refetchInterval: 2_000,
+      refetchInterval: 2000,
       refetchOnWindowFocus: true,
       retry: 1,
     },
@@ -77,7 +75,7 @@ function SavedOrderCard({
             </span>
           </header>
 
-          {data.status === "rejected" && data.rejectionReason && (
+          {data.status === "rejected" && data.rejectionReason !== null && data.rejectionReason !== "" && (
             <div role="status" className="mt-4 rounded-2xl bg-red-50 p-4 text-sm text-red-900">
               <p className="font-bold">{t.orders.rejectionReason}</p>
               <p className="mt-1 whitespace-pre-wrap break-words" dir="auto">{data.rejectionReason}</p>
@@ -90,8 +88,8 @@ function SavedOrderCard({
                 <p className="font-bold">{lang === "ar" ? item.gameNameAr ?? item.gameName : item.gameName} · {lang === "ar" ? item.itemLabelAr ?? item.itemLabel : item.itemLabel} × <bdi>{item.quantity}</bdi></p>
                 <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
                   <span>{t.orders.playerId}: <bdi dir="ltr">{item.playerId}</bdi></span>
-                  {item.server && <span>{t.orders.server}: {item.server}</span>}
-                  {item.platform && <span>{t.orders.platform}: {item.platform}</span>}
+                  {((item.server) !== null && (item.server) !== "") && <span>{t.orders.server}: {item.server}</span>}
+                  {((item.platform) !== null && (item.platform) !== "") && <span>{t.orders.platform}: {item.platform}</span>}
                   <span>{t.orders.unitPrice}: {item.unitDzd === null ? t.price.onRequest : formatDZD(item.unitDzd, lang)}</span>
                   <span>{t.orders.lineTotal}: {item.lineTotalDzd === null ? t.price.onRequest : formatDZD(item.lineTotalDzd, lang)}</span>
                 </div>
@@ -136,15 +134,15 @@ function SavedOrderCard({
   );
 }
 
-export default function OrderTrackingPage() {
+export default function OrderTrackingPage(): React.JSX.Element  {
   const { t } = useI18n();
   const [savedLinks, setSavedLinks] = useState(() => readSavedOrderTrackingLinks());
   usePageMeta(t.meta.orderStatusTitle, t.meta.orderStatusDesc, t.meta.suffix);
 
   useEffect(() => {
-    const refresh = () => setSavedLinks(readSavedOrderTrackingLinks());
+    const refresh = (): void  =>{  setSavedLinks(readSavedOrderTrackingLinks()); };
     window.addEventListener("storage", refresh);
-    return () => window.removeEventListener("storage", refresh);
+    return (): void  =>{  window.removeEventListener("storage", refresh); };
   }, []);
 
   return (

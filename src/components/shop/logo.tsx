@@ -1,7 +1,7 @@
 import { Link } from "@/lib/router-compat";
 import { useI18n } from "@/lib/i18n";
 
-export function Sparkle({ className = "" }: { className?: string }) {
+export function Sparkle({ className = "" }: { className?: string }): React.JSX.Element  {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
       <path d="M12 0c.7 5.6 2.4 8.9 12 12-9.6 3.1-11.3 6.4-12 12-.7-5.6-2.4-8.9-12-12C9.6 8.9 11.3 5.6 12 0z" />
@@ -9,7 +9,7 @@ export function Sparkle({ className = "" }: { className?: string }) {
   );
 }
 
-export function Mark({ className = "h-9 w-9" }: { className?: string }) {
+export function Mark({ className = "h-9 w-9" }: { className?: string }): React.JSX.Element  {
   return (
     <svg viewBox="0 0 64 64" aria-hidden="true" className={className}>
       <defs>
@@ -22,8 +22,8 @@ export function Mark({ className = "h-9 w-9" }: { className?: string }) {
   );
 }
 
-/** Latin wordmark kept in both locales (brand name). */
-export function Wordmark({ className = "text-[1.7rem]", showLogoImage = false }: { className?: string; showLogoImage?: boolean }) {
+/* Latin wordmark kept in both locales (brand name). */
+export function Wordmark({ className = "text-[1.7rem]", showLogoImage = false }: { className?: string; showLogoImage?: boolean }): React.JSX.Element  {
   return (
     <span dir="ltr" className={`inline-flex items-center gap-2 leading-none ${className}`}>
       {showLogoImage
@@ -36,7 +36,7 @@ export function Wordmark({ className = "text-[1.7rem]", showLogoImage = false }:
   );
 }
 
-export function Logo() {
+export function Logo(): React.JSX.Element  {
   const { t } = useI18n();
   return (
     <Link href="/" className="group flex items-center rounded-full" aria-label={t.header.home} data-testid="link-logo">

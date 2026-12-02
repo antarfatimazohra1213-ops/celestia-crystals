@@ -3,7 +3,7 @@ import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/lib/format";
 import { Sparkle } from "@/components/shop/logo";
 
-export default function NotFound() {
+export default function NotFound(): React.JSX.Element  {
   const { t } = useI18n();
   usePageMeta(t.meta.notFoundTitle, t.notFound.body, t.meta.suffix);
   return (

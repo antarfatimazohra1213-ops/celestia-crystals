@@ -1,39 +1,25 @@
-self.addEventListener("push", (event) => {
-  let payload = {};
-  try {
-    payload = event.data ? event.data.json() : {};
-  } catch {
-    payload = { title: "Celestia", body: event.data?.text() ?? "" };
-  }
+/// <reference lib="webworker" />
 
-  const title = typeof payload.title === "string" ? payload.title : "Celestia";
-  const options = {
-    body: typeof payload.body === "string" ? payload.body : "",
-    icon: "/favicon.svg",
-    badge: "/favicon.svg",
-    tag: typeof payload.tag === "string" ? payload.tag : "celestia-admin",
-    data: { url: typeof payload.url === "string" ? payload.url : "/admin" },
+/** @type {ServiceWorkerGlobalScope} */
+const worker = self;
+
+worker.addEventListener("push", (event) => {
+  const payload = new URLSearchParams(event.data?.text() ?? "");
+  const title = payload.get("title") ?? "Celestia";
+  const target = payload.get("url") ?? "/admin";
+  event.waitUntil(worker.registration.showNotification(title, {
+    body: payload.get("body") ?? "",
+    icon: "/images/celestia-logo.png",
+    badge: "/images/celestia-logo.png",
+    tag: payload.get("tag") ?? "celestia-admin",
+    data: target,
     renotify: false,
-  };
-  event.waitUntil(self.registration.showNotification(title, options));
+  }));
 });
 
-self.addEventListener("notificationclick", (event) => {
+worker.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const target = new URL(
-    typeof event.notification.data?.url === "string" ? event.notification.data.url : "/admin",
-    self.location.origin,
-  );
-  if (target.origin !== self.location.origin) return;
-
-  event.waitUntil((async () => {
-    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const client of windows) {
-      if (client.url.startsWith(self.location.origin) && "focus" in client) {
-        await client.navigate(target.href);
-        return client.focus();
-      }
-    }
-    return self.clients.openWindow(target.href);
-  })());
+  // Notifications created here always point to the store's own order dashboard.
+  const target = new URL("/admin/orders", worker.location.origin);
+  event.waitUntil(worker.clients.openWindow(target.href));
 });

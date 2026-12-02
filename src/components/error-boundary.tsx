@@ -1,9 +1,7 @@
-import {
-  Component,
-  type ComponentType,
-  type ErrorInfo,
-  type ReactNode,
-} from 'react';
+import { z } from "zod";
+import { reportLovableError } from "@/lib/lovable-error-reporting";
+import { Component } from 'react';
+import type { ComponentType, ErrorInfo, ReactNode } from 'react';
 
 export interface ErrorFallbackProps {
   error: Error;
@@ -13,7 +11,7 @@ export interface ErrorFallbackProps {
 interface ErrorBoundaryProps {
   children: ReactNode;
   FallbackComponent?: ComponentType<ErrorFallbackProps>;
-  /** Changing this clears a caught error. Pass the route to recover on navigation. */
+  /* Changing this clears a caught error. Pass the route to recover on navigation. */
   resetKey?: unknown;
 }
 
@@ -21,18 +19,9 @@ interface ErrorBoundaryState {
   error: Error | null;
 }
 
-function toError(value: unknown): Error {
-  if (value instanceof Error) {
-    return value;
-  }
-  if (typeof value === 'string') {
-    return new Error(value);
-  }
-  try {
-    return new Error(JSON.stringify(value));
-  } catch {
-    return new Error(String(value));
-  }
+function toError(value: Error): Error {
+  const parsed = z.object({ message: z.string() }).safeParse(value);
+  return new Error(parsed.success ? parsed.data.message : "This page could not load.");
 }
 
 function DefaultFallback({ error, resetError }: ErrorFallbackProps) {
@@ -70,16 +59,12 @@ export class ErrorBoundary extends Component<
 > {
   override state: ErrorBoundaryState = { error: null };
 
-  static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return { error: toError(error) };
   }
 
-  override componentDidCatch(error: unknown, info: ErrorInfo): void {
-    console.error(
-      'ErrorBoundary caught an error:',
-      toError(error),
-      info.componentStack,
-    );
+  override componentDidCatch(error: Error, info: ErrorInfo): void {
+    reportLovableError(toError(error), { boundary: info.componentStack ?? "storefront" });
   }
 
   override componentDidUpdate(prevProps: ErrorBoundaryProps): void {

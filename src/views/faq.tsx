@@ -3,7 +3,7 @@ import { usePageMeta } from "@/lib/format";
 import { PageHead } from "@/components/shop/page-head";
 import { FaqList } from "@/components/shop/faq-list";
 
-export default function Faq() {
+export default function Faq(): React.JSX.Element  {
   const { t } = useI18n();
   usePageMeta(t.meta.faqTitle, t.meta.faqDesc, t.meta.suffix);
   return (

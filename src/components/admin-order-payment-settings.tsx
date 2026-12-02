@@ -1,18 +1,15 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from 'react';
+import type { SubmitEvent } from 'react';
 import { Copy } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  updateAdminOrderPaymentMethod,
-  useGetAdminOrderPaymentMethods,
-  type OrderPaymentMethodValue,
-} from "@/lib/api-client";
+import { updateAdminOrderPaymentMethod, useGetAdminOrderPaymentMethods } from '@/lib/api-client';
 import { useI18n } from "@/lib/i18n";
 
 type EditableMethod = "baridimob" | "ccp";
 type PaymentForm = Record<EditableMethod, { accountDetails: string; instructions: string }>;
-const METHODS: EditableMethod[] = ["baridimob", "ccp"];
+const METHODS: Array<EditableMethod> = ["baridimob", "ccp"];
 
-export default function AdminOrderPaymentSettings() {
+export default function AdminOrderPaymentSettings(): React.JSX.Element  {
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const query = useGetAdminOrderPaymentMethods({
@@ -28,9 +25,9 @@ export default function AdminOrderPaymentSettings() {
   const [error, setError] = useState("");
   const [binanceCopied, setBinanceCopied] = useState(false);
 
-  useEffect(() => {
+  useEffect((): void  => {
     const methods = query.data?.methods;
-    if (!methods) return;
+    if (!methods) {return;}
     setForm({
       baridimob: {
         accountDetails: methods.find((entry) => entry.method === "baridimob")?.accountDetails ?? "",
@@ -43,20 +40,20 @@ export default function AdminOrderPaymentSettings() {
     });
   }, [query.dataUpdatedAt]);
 
-  const updateField = (method: EditableMethod, key: "accountDetails" | "instructions", value: string) => {
+  const updateField = (method: EditableMethod, key: "accountDetails" | "instructions", value: string): void  => {
     setForm((current) => ({ ...current, [method]: { ...current[method], [key]: value } }));
     setSaved("");
     setError("");
   };
 
-  const saveMethod = async (event: FormEvent<HTMLFormElement>, method: EditableMethod) => {
+  const saveMethod = async (event: SubmitEvent<HTMLFormElement>, method: EditableMethod): Promise<void>  => {
     event.preventDefault();
-    if (saving) return;
+    if (saving) {return;}
     setSaving(method);
     setSaved("");
     setError("");
     try {
-      await updateAdminOrderPaymentMethod(method as OrderPaymentMethodValue, form[method]);
+      await updateAdminOrderPaymentMethod(method, form[method]);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["/api/admin/order-payment-methods"] }),
         queryClient.invalidateQueries({ queryKey: ["/api/order-payment-methods"] }),
@@ -70,8 +67,8 @@ export default function AdminOrderPaymentSettings() {
   };
 
   const binance = query.data?.methods.find((entry) => entry.method === "binance");
-  const copyBinanceId = async () => {
-    if (!binance?.accountDetails) return;
+  const copyBinanceId = async (): Promise<void>  => {
+    if (!((binance?.accountDetails) !== undefined && (binance?.accountDetails) !== "")) {return;}
     try {
       await navigator.clipboard.writeText(binance.accountDetails);
       setBinanceCopied(true);
@@ -99,14 +96,14 @@ export default function AdminOrderPaymentSettings() {
               <label className="mt-3 block text-xs font-bold">
                 <span>{t.orders.paymentAccountDetails}</span>
                 <input value={form[method].accountDetails} maxLength={500} autoComplete="off"
-                  onChange={(event) => updateField(method, "accountDetails", event.target.value)}
+                  onChange={(event) =>{  updateField(method, "accountDetails", event.target.value); }}
                   className="mt-1.5 h-11 w-full rounded-xl border border-input bg-card px-3 text-sm font-normal"
                   data-testid={`input-payment-details-${method}`} />
               </label>
               <label className="mt-3 block text-xs font-bold">
                 <span>{t.orders.paymentInstructions}</span>
                 <textarea value={form[method].instructions} maxLength={1000} rows={3}
-                  onChange={(event) => updateField(method, "instructions", event.target.value)}
+                  onChange={(event) =>{  updateField(method, "instructions", event.target.value); }}
                   className="mt-1.5 w-full resize-y rounded-xl border border-input bg-card p-3 text-sm font-normal"
                   data-testid={`input-payment-instructions-${method}`} />
               </label>
@@ -121,7 +118,7 @@ export default function AdminOrderPaymentSettings() {
           <div className="mt-5 rounded-2xl border border-border bg-background/60 p-4">
             <h3 className="font-bold text-[hsl(var(--wine))]">{t.checkout.paymentOptions.binance}</h3>
             <p className="mt-1 text-xs text-muted-foreground">{t.orders.paymentMethodReadOnly}</p>
-            {binance?.accountDetails && (
+            {((binance?.accountDetails) !== undefined && (binance?.accountDetails) !== "") && (
               <div className="mt-3 flex flex-wrap items-center gap-3">
                 <code className="rounded-xl bg-card px-3 py-2 text-sm" dir="ltr"><bdi>{binance.accountDetails}</bdi></code>
                 <button type="button" onClick={() => void copyBinanceId()}

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { GetAdminOrdersQueryParams } from "@/lib/api-zod";
+import { GetAdminOrdersQueryParams } from "@/lib/api-zod/generated/api";
 
 const ADMIN_PAGE_SIZE = 50;
 
@@ -10,8 +10,8 @@ export const Route = createFileRoute("/api/admin/orders/")({
         const s = await import("@/lib/store.server");
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const admin = await s.requireAdmin(request);
-        if (admin instanceof Response) {
-          return admin;
+        if (!admin.authorized) {
+          return admin.response;
         }
         const query = GetAdminOrdersQueryParams.safeParse(Object.fromEntries(new URL(request.url).searchParams));
         if (!query.success) {
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/api/admin/orders/")({
         }
         const { page, status } = query.data;
         const search = query.data.search?.trim() ?? "";
-        const escaped = search.replace(/[\\%_]/g, "\\$&");
+        const escaped = search.replaceAll(/[\\%_]/gu, String.raw`\$&`);
         try {
           const { count: total } = await supabaseAdmin.from("customer_orders").select("id", { count: "exact", head: true });
           let rowsQuery = supabaseAdmin.from("customer_orders").select("*", { count: "exact" });

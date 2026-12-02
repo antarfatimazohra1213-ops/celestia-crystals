@@ -12,7 +12,7 @@ import { ReviewsCarousel } from "@/components/shop/reviews";
 import { FaqList } from "@/components/shop/faq-list";
 import { SocialCards } from "@/components/shop/social";
 
-const CAT_IMG: Record<string, string> = { moba: "mlbb.jpg", rpg: "genshin.jpg", "battle-royale": "pubg.jpg", romance: "lads.jpg", sandbox: "roblox.jpg" };
+const CAT_IMG = new Map<string, string>(Object.entries({ moba: "mlbb.jpg", rpg: "genshin.jpg", "battle-royale": "pubg.jpg", romance: "lads.jpg", sandbox: "roblox.jpg" } satisfies Record<string, string>));
 const HERO_BACKGROUND_STARS = [
   { x: 54, y: 82, scale: 0.45, opacity: 0.34, twinkle: false, delay: 0, duration: 5.8 },
   { x: 148, y: 74, scale: 0.62, opacity: 0.38, twinkle: true, delay: 0, duration: 5.4 },
@@ -117,7 +117,7 @@ function Hero() {
   );
 }
 
-export default function Home() {
+export default function Home(): React.JSX.Element  {
   const { t, l } = useI18n();
   usePageMeta(t.meta.homeTitle, t.meta.homeDesc, t.meta.suffix);
   const featured = GAMES.filter((g) => g.featured);
@@ -179,7 +179,7 @@ export default function Home() {
             const n = GAMES.filter((g) => g.category === c).length;
             return (
               <Link key={c} href={`/games?cat=${c}`} data-testid={`card-category-${c}`} className="soft-card group flex items-center gap-3 rounded-full p-1.5 pe-4 transition hover:-translate-y-0.5">
-                <img src={img(CAT_IMG[c] ?? "hero.jpg")} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
+                <img src={img(CAT_IMG.get(c) ?? "hero.jpg")} alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" />
                 <span className="min-w-0"><span className="block truncate text-sm font-bold text-[hsl(var(--wine))]">{t.categories[c]}</span><span className="text-xs text-muted-foreground">{t.gameCount(n)}</span></span>
               </Link>
             );

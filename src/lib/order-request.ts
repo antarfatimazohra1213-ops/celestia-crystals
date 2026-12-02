@@ -1,5 +1,4 @@
-import type { CustomerOrderInput } from "@/lib/api-client";
-import type { OrderPaymentMethodValue } from "@/lib/api-client";
+import type { CustomerOrderInput,OrderPaymentMethodValue } from "@/lib/api-client";
 import type { ResolvedLine } from "@/lib/cart";
 import type { Lang } from "@/lib/i18n";
 import { amountLabel, normalizeDzPhone } from "@/lib/format";
@@ -9,11 +8,11 @@ type CheckoutFields = { name: string; phone: string; note: string; paymentTime: 
 type AccountFields = { id: string; server: string; platform: string };
 type AccountMap = Record<string, AccountFields>;
 export type OrderPaymentMethod = OrderPaymentMethodValue;
-export const ORDER_PAYMENT_METHODS: OrderPaymentMethod[] = ["baridimob", "ccp", "binance"];
+export const ORDER_PAYMENT_METHODS: Array<OrderPaymentMethod> = ["baridimob", "ccp", "binance"];
 
 export function buildCustomerOrderInput(
   fields: CheckoutFields,
-  lines: ResolvedLine[],
+  lines: Array<ResolvedLine>,
   accounts: AccountMap,
   totals: { known: number; unpriced: number; total: number | null },
   lang: Lang,
@@ -42,8 +41,8 @@ export function buildCustomerOrderInput(
         itemLabelAr: amountLabel(line.game, line.pkg, "ar"),
         quantity: line.qty,
         playerId: normalizePlayerId(line.game.slug, account.id),
-        server: server || null,
-        platform: platform || null,
+        server: ((server) !== null && (server) !== "" ? (server) : null),
+        platform: ((platform) !== null && (platform) !== "" ? (platform) : null),
         unitDzd: line.unit,
         lineTotalDzd: line.lineTotal,
       };
@@ -66,9 +65,9 @@ export function buildFacebookMessengerUrl(
   message: string,
   messengerLink: string | null,
 ): string | null {
-  if (!messengerLink) return null;
+  if (!((messengerLink) !== null && (messengerLink) !== "")) {return null;}
   const url = new URL(messengerLink);
-  if (url.protocol !== "https:" || url.hostname !== "m.me") return null;
+  if (url.protocol !== "https:" || url.hostname !== "m.me") {return null;}
   url.searchParams.set("text", message);
   return url.toString();
 }

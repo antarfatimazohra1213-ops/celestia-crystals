@@ -8,8 +8,8 @@ export const Route = createFileRoute("/api/admin/reviews/")({
         const s = await import("@/lib/store.server");
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const admin = await s.requireAdmin(request);
-        if (admin instanceof Response) {
-          return admin;
+        if (!admin.authorized) {
+          return admin.response;
         }
         const status = z.enum(["pending", "approved", "rejected"]).safeParse(new URL(request.url).searchParams.get("status") ?? "pending");
         if (!status.success) {

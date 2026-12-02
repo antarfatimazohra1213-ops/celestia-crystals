@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { GetAdminPushSubscriptionStatusBody } from "@/lib/api-zod";
+import { GetAdminPushSubscriptionStatusBody } from "@/lib/api-zod/generated/api";
 
 export const Route = createFileRoute("/api/admin/push-notifications/subscription-status")({
   server: {
@@ -7,8 +7,8 @@ export const Route = createFileRoute("/api/admin/push-notifications/subscription
       POST: async ({ request }) => {
         const s = await import("@/lib/store.server");
         const admin = await s.requireAdmin(request);
-        if (admin instanceof Response) {
-          return admin;
+        if (!admin.authorized) {
+          return admin.response;
         }
         const body = GetAdminPushSubscriptionStatusBody.safeParse(await s.readJson(request));
         if (!body.success) {
