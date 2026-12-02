@@ -20,6 +20,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GamesRouteImport } from './routes/games'
 import { Route as OffersRouteImport } from './routes/offers'
 import { Route as OrderTrackingRouteImport } from './routes/order-tracking'
+import { Route as RecoverAccountRouteImport } from './routes/recover-account'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as ShopRouteImport } from './routes/shop'
@@ -113,6 +114,11 @@ const OffersRoute = OffersRouteImport.update({
 const OrderTrackingRoute = OrderTrackingRouteImport.update({
   id: '/order-tracking',
   path: '/order-tracking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecoverAccountRoute = RecoverAccountRouteImport.update({
+  id: '/recover-account',
+  path: '/recover-account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -338,6 +344,7 @@ export interface FileRoutesByFullPath {
   '/games': typeof GamesRoute
   '/offers': typeof OffersRoute
   '/order-tracking': typeof OrderTrackingRoute
+  '/recover-account': typeof RecoverAccountRoute
   '/reset-password': typeof ResetPasswordRoute
   '/reviews': typeof ReviewsRoute
   '/shop': typeof ShopRoute
@@ -390,6 +397,7 @@ export interface FileRoutesByTo {
   '/games': typeof GamesRoute
   '/offers': typeof OffersRoute
   '/order-tracking': typeof OrderTrackingRoute
+  '/recover-account': typeof RecoverAccountRoute
   '/reset-password': typeof ResetPasswordRoute
   '/reviews': typeof ReviewsRoute
   '/shop': typeof ShopRoute
@@ -443,6 +451,7 @@ export interface FileRoutesById {
   '/games': typeof GamesRoute
   '/offers': typeof OffersRoute
   '/order-tracking': typeof OrderTrackingRoute
+  '/recover-account': typeof RecoverAccountRoute
   '/reset-password': typeof ResetPasswordRoute
   '/reviews': typeof ReviewsRoute
   '/shop': typeof ShopRoute
@@ -497,6 +506,7 @@ export interface FileRouteTypes {
     | '/games'
     | '/offers'
     | '/order-tracking'
+    | '/recover-account'
     | '/reset-password'
     | '/reviews'
     | '/shop'
@@ -549,6 +559,7 @@ export interface FileRouteTypes {
     | '/games'
     | '/offers'
     | '/order-tracking'
+    | '/recover-account'
     | '/reset-password'
     | '/reviews'
     | '/shop'
@@ -601,6 +612,7 @@ export interface FileRouteTypes {
     | '/games'
     | '/offers'
     | '/order-tracking'
+    | '/recover-account'
     | '/reset-password'
     | '/reviews'
     | '/shop'
@@ -654,6 +666,7 @@ export interface RootRouteChildren {
   GamesRoute: typeof GamesRoute
   OffersRoute: typeof OffersRoute
   OrderTrackingRoute: typeof OrderTrackingRoute
+  RecoverAccountRoute: typeof RecoverAccountRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ReviewsRoute: typeof ReviewsRoute
   ShopRoute: typeof ShopRoute
@@ -772,6 +785,13 @@ declare module '@tanstack/react-router' {
       path: '/order-tracking'
       fullPath: '/order-tracking'
       preLoaderRoute: typeof OrderTrackingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recover-account': {
+      id: '/recover-account'
+      path: '/recover-account'
+      fullPath: '/recover-account'
+      preLoaderRoute: typeof RecoverAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -1062,6 +1082,7 @@ const rootRouteChildren: RootRouteChildren = {
   GamesRoute: GamesRoute,
   OffersRoute: OffersRoute,
   OrderTrackingRoute: OrderTrackingRoute,
+  RecoverAccountRoute: RecoverAccountRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ReviewsRoute: ReviewsRoute,
   ShopRoute: ShopRoute,

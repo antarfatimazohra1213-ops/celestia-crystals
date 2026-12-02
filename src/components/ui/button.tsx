@@ -9,6 +9,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        google: "google-signin",
+        store: "btn-rose",
         default:
           // @replit: no hover, and add primary border
           'bg-primary text-primary-foreground border border-primary-border',

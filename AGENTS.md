@@ -52,3 +52,10 @@ belong to this project, so change one only when the user asks for a different
 standard. Only Oxlint loads `tools/oxlint/`, `@cloudflare/oxlint-config`,
 `@oxlint/plugins` and `oxlint-tsgolint`, so keep them even when a tool reports
 them unused.
+
+## Migrated application boundaries
+- Keep content pages in TanStack routes and legacy views in `src/views`; the compatibility link layer preserves source navigation without introducing another router.
+- Preserve external API paths with TanStack server handlers and keep privileged access inside `store.server.ts`; private order links require their access token and administration requires caller-scoped roles.
+- Keep legacy identities server-controlled and link only an unambiguous verified email; original ownership must not be inferred from client metadata.
+- Resolve store artwork from managed asset pointers through `src/config.ts`; this preserves the source filename catalog without raw media copies.
+- Keep inactive source schemas without restoring missing UI; source capability preservation does not authorize new features.

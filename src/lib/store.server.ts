@@ -489,7 +489,7 @@ async function getVapidKeys(): Promise<{ publicKey: string; privateKey: string }
     return { publicKey: stored.public_key, privateKey: decryptPushData(stored.encrypted_private_key, secret) };
   }
   const webPush = await import("web-push");
-  const keys = webPush.default.generateVAPIDKeys();
+  const keys = webPush.generateVAPIDKeys();
   await supabaseAdmin.from("admin_push_vapid_settings").upsert({
     singleton_id: 1,
     public_key: keys.publicKey,
@@ -551,7 +551,7 @@ async function sendToAdmins(adminUserIds: Array<string>, payload: PushPayload): 
   }
   const keys = await getVapidKeys();
   const secret = requireSecret();
-  const webPush = (await import("web-push")).default;
+  const webPush = await import("web-push");
   const options: RequestOptions = {
     vapidDetails: { subject: `mailto:${STORE_CONTACT_EMAIL}`, publicKey: keys.publicKey, privateKey: keys.privateKey },
     TTL: 60,

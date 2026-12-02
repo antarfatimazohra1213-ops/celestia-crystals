@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+import { img } from "@/config";
 import { useState } from 'react';
 import type { SubmitEvent, ReactNode } from 'react';
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
@@ -7,7 +9,7 @@ import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/lib/format";
 import { Link, useLocation, useSearch } from "@/lib/router-compat";
 
-type Mode = "sign-in" | "sign-up" | "forgot" | "reset";
+type Mode = "sign-in" | "sign-up" | "forgot" | "reset" | "migrate";
 
 const ALLOWED_NEXT = new Set(["/admin", "/admin/orders", "/admin/reviews", "/account"]);
 
@@ -26,7 +28,7 @@ const COPY = {
     resetSent: "If this email has an account, a reset link is on its way.", resetDone: "Password updated. You are signed in.",
     migrated: "Moved from the previous site? Create your account again with the same email, verify it, then choose a new password.",
     notAdmin: "This account does not have administrator access.", failed: "Sign-in failed. Check your details and try again.",
-    resetTitle: "Choose a new password", forgotTitle: "Reset your password",
+    resetTitle: "Choose a new password", forgotTitle: "Reset your password", migrateTitle: "Restore your Celestia account", verifyEmail: "Verify email", migrateLink: "Used the previous site?", verifySent: "Check your email. After verifying it, choose your new password.",
   },
   ar: {
     email: "البريد الإلكتروني", password: "كلمة المرور", newPassword: "كلمة مرور جديدة",
@@ -37,7 +39,7 @@ const COPY = {
     resetSent: "إذا كان لهذا البريد حساب، فسيصلك رابط إعادة التعيين.", resetDone: "تم تحديث كلمة المرور وتسجيل دخولك.",
     migrated: "انتقلت من الموقع السابق؟ أنشئ حسابك من جديد بنفس البريد، ثم أكّده واختر كلمة مرور جديدة.",
     notAdmin: "هذا الحساب لا يملك صلاحية المسؤول.", failed: "تعذّر تسجيل الدخول. تحقق من البيانات وحاول مجددًا.",
-    resetTitle: "اختر كلمة مرور جديدة", forgotTitle: "إعادة تعيين كلمة المرور",
+    resetTitle: "اختر كلمة مرور جديدة", forgotTitle: "إعادة تعيين كلمة المرور", migrateTitle: "استعادة حساب سيليستيا", verifyEmail: "تأكيد البريد", migrateLink: "استخدمت الموقع السابق؟", verifySent: "تحقق من بريدك. بعد تأكيده، اختر كلمة مرور جديدة.",
   },
 } as const;
 
@@ -57,7 +59,7 @@ export default function AuthPage({ mode }: { mode: Mode }): ReactNode {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(notAdmin ? c.notAdmin : "");
   const [info, setInfo] = useState("");
-  const title = mode === "sign-up" ? t.auth.signUpTitle : mode === "forgot" ? c.forgotTitle : mode === "reset" ? c.resetTitle : t.auth.signInTitle;
+  const title = mode === "sign-up" ? t.auth.signUpTitle : mode === "forgot" ? c.forgotTitle : mode === "reset" ? c.resetTitle : mode === "migrate" ? c.migrateTitle : t.auth.signInTitle;
   usePageMeta(title, t.auth.signInSubtitle, t.meta.suffix);
   const query = `?next=${encodeURIComponent(next)}`;
 
@@ -87,6 +89,10 @@ export default function AuthPage({ mode }: { mode: Mode }): ReactNode {
           return;
         }
         setInfo(c.checkEmail);
+      } else if (mode === "migrate") {
+        const { error: verificationError } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: `${window.location.origin}/reset-password` } });
+        if (verificationError !== null) { setError(c.failed); return; }
+        setInfo(c.verifySent);
       } else if (mode === "forgot") {
         await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
         setInfo(c.resetSent);
@@ -123,7 +129,7 @@ export default function AuthPage({ mode }: { mode: Mode }): ReactNode {
   return (
     <div className="flex min-h-[65dvh] items-center justify-center px-4 py-10">
       <section className="soft-card w-[440px] max-w-full rounded-3xl p-7 sm:p-9">
-        <img src="/images/celestia-logo.png" alt="" className="mx-auto h-14 w-auto" />
+        <img src={img("celestia-logo.png")} alt="" className="mx-auto h-14 w-auto" />
         <h1 className="mt-4 text-center text-3xl text-[hsl(var(--wine))]">{title}</h1>
         {mode !== "reset" && <p className="mt-2 text-center text-sm text-muted-foreground">{t.auth.signInSubtitle}</p>}
         {mode === "sign-up" && <p className="mt-3 rounded-2xl bg-secondary px-4 py-3 text-xs text-[hsl(var(--wine))]">{c.migrated}</p>}
@@ -131,24 +137,24 @@ export default function AuthPage({ mode }: { mode: Mode }): ReactNode {
         {(mode === "sign-in" || mode === "sign-up") && (
           <>
             <div className="mt-6 grid gap-3">
-              <button type="button" onClick={() => void social("google")} className={`${providerBtn} border-[#747775] bg-white text-[#1F1F1F]`}>
+              <Button type="button" onClick={() => void social("google")} variant="google" className={providerBtn}>
                 <GoogleLogo />{c.google}
-              </button>
-              <button type="button" onClick={() => void social("lovable")} className={`${providerBtn} btn-outline`}>
+              </Button>
+              <Button type="button" onClick={() => void social("lovable")} variant="outline" className={`${providerBtn} btn-outline`}>
                 <LovableMark className="h-[18px] w-[18px]" />{c.lovable}
-              </button>
+              </Button>
             </div>
             <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />{c.or}<span className="h-px flex-1 bg-border" /></div>
           </>
         )}
 
-        <form onSubmit={(event) => void submit(event)} className={`grid gap-4 ${mode === "forgot" || mode === "reset" ? "mt-6" : ""}`}>
+        <form onSubmit={(event) => void submit(event)} className={`grid gap-4 ${mode === "forgot" || mode === "reset" || mode === "migrate" ? "mt-6" : ""}`}>
           {mode !== "reset" && (
             <label className="grid gap-1.5 text-sm font-semibold text-[hsl(var(--wine))]">{c.email}
               <input type="email" required autoComplete="email" value={email} onChange={(e) =>{  setEmail(e.target.value); }} className={input} />
             </label>
           )}
-          {mode !== "forgot" && (
+          {mode !== "forgot" && mode !== "migrate" && (
             <label className="grid gap-1.5 text-sm font-semibold text-[hsl(var(--wine))]">{mode === "reset" ? c.newPassword : c.password}
               <input type="password" required minLength={8} autoComplete={mode === "sign-in" ? "current-password" : "new-password"}
                 value={password} onChange={(e) =>{  setPassword(e.target.value); }} className={input} />
@@ -156,14 +162,15 @@ export default function AuthPage({ mode }: { mode: Mode }): ReactNode {
           )}
           {error !== "" && <p role="alert" className="text-sm text-destructive">{error}</p>}
           {info !== "" && <p role="status" className="text-sm text-[hsl(var(--wine))]">{info}</p>}
-          <button type="submit" disabled={busy} className="btn-rose rounded-full px-6 py-3 font-bold disabled:opacity-60">
-            {mode === "sign-in" ? c.signIn : mode === "sign-up" ? c.signUp : mode === "forgot" ? c.sendReset : c.savePassword}
-          </button>
+          <Button type="submit" disabled={busy} variant="store" className=" rounded-full px-6 py-3 font-bold disabled:opacity-60">
+            {mode === "sign-in" ? c.signIn : mode === "sign-up" ? c.signUp : mode === "forgot" ? c.sendReset : mode === "migrate" ? c.verifyEmail : c.savePassword}
+          </Button>
         </form>
 
         <div className="mt-5 grid gap-2 text-center text-sm text-muted-foreground">
           {mode === "sign-in" && (
             <>
+              <Link href="/recover-account" className="text-[hsl(var(--wine))] underline">{c.migrateLink}</Link>
               <Link href="/forgot-password" className="text-[hsl(var(--wine))] underline">{c.forgot}</Link>
               <span>{c.needAccount} <Link href={`/sign-up${query}`} className="font-semibold text-[hsl(var(--wine))] underline">{t.auth.register}</Link></span>
             </>
@@ -171,7 +178,7 @@ export default function AuthPage({ mode }: { mode: Mode }): ReactNode {
           {mode === "sign-up" && (
             <span>{c.haveAccount} <Link href={`/sign-in${query}`} className="font-semibold text-[hsl(var(--wine))] underline">{t.auth.login}</Link></span>
           )}
-          {(mode === "forgot" || mode === "reset") && <Link href="/sign-in" className="text-[hsl(var(--wine))] underline">{c.back}</Link>}
+          {(mode === "forgot" || mode === "reset" || mode === "migrate") && <Link href="/sign-in" className="text-[hsl(var(--wine))] underline">{c.back}</Link>}
         </div>
       </section>
     </div>

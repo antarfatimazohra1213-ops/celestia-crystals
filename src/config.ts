@@ -1,3 +1,35 @@
+import storeImage0 from "@/assets/celestia-logo.jpg.asset.json";
+import storeImage1 from "@/assets/celestia-logo.png.asset.json";
+import storeImage2 from "@/assets/free-fire.jpg.asset.json";
+import storeImage3 from "@/assets/genshin.jpg.asset.json";
+import storeImage4 from "@/assets/hero.jpg.asset.json";
+import storeImage5 from "@/assets/hsr.jpg.asset.json";
+import storeImage6 from "@/assets/identity-v.jpg.asset.json";
+import storeImage7 from "@/assets/lads.jpg.asset.json";
+import storeImage8 from "@/assets/marvel-rivals.jpg.asset.json";
+import storeImage9 from "@/assets/mlbb.jpg.asset.json";
+import storeImage10 from "@/assets/neverness-to-everness.jpg.asset.json";
+import storeImage11 from "@/assets/pubg.jpg.asset.json";
+import storeImage12 from "@/assets/roblox.jpg.asset.json";
+import storeImage13 from "@/assets/wuwa.jpg.asset.json";
+import storeImage14 from "@/assets/zenless-zone-zero.jpg.asset.json";
+const storeImages = new Map<string, string>([
+  ["celestia-logo.jpg", storeImage0.url],
+  ["celestia-logo.png", storeImage1.url],
+  ["free-fire.jpg", storeImage2.url],
+  ["genshin.jpg", storeImage3.url],
+  ["hero.jpg", storeImage4.url],
+  ["hsr.jpg", storeImage5.url],
+  ["identity-v.jpg", storeImage6.url],
+  ["lads.jpg", storeImage7.url],
+  ["marvel-rivals.jpg", storeImage8.url],
+  ["mlbb.jpg", storeImage9.url],
+  ["neverness-to-everness.jpg", storeImage10.url],
+  ["pubg.jpg", storeImage11.url],
+  ["roblox.jpg", storeImage12.url],
+  ["wuwa.jpg", storeImage13.url],
+  ["zenless-zone-zero.jpg", storeImage14.url],
+]);
 type SocialMap = { instagram: string | null; facebook: string | null; facebookMessenger: string | null };
 /*
  * CELESTIA STORE CONFIG — edit contact + social links here (see CATALOG.md).
@@ -24,5 +56,5 @@ export function waLink(text?: string): string  {
 }
 
 export function img(path: string): string  {
-  return `${import.meta.env.BASE_URL.replace(/\/$/u, "")}/images/${path}`;
+  return storeImages.get(path) ?? "";
 }

@@ -1,16 +1,114 @@
 [
- {"capability":"code","source":"artifacts/rosea (React+wouter storefront)","outcome":"migrate","status":"in_progress","next_action":"Port pages to TanStack routes"},
- {"capability":"schema","source":"lib/db drizzle (orders, proofs, events, notifications, payment settings, reviews, push)","outcome":"migrate","status":"in_progress","next_action":"Recreate in Lovable Cloud"},
- {"capability":"schema_inactive","source":"wallet_* and promotional_banner_* tables (no UI/routes in source)","outcome":"migrate_on_import","status":"pending","next_action":"Recreate when record exports arrive"},
- {"capability":"records","source":"Replit PostgreSQL","outcome":"migrate","status":"pending","next_action":"Request CSV exports after preview"},
- {"capability":"auth_identities","source":"Clerk (admin-only sign-in)","outcome":"migrate","status":"in_progress","next_action":"Replace with Lovable Cloud auth; admins re-register with same email"},
- {"capability":"authorization","source":"STORE_ADMIN_EMAILS verified-email allowlist","outcome":"migrate","status":"in_progress","next_action":"user_roles + has_role, granted on verified email"},
- {"capability":"file_bytes","source":"Replit Object Storage (payment receipts)","outcome":"migrate","status":"pending","next_action":"Private bucket for new receipts; old receipt files need object export"},
- {"capability":"email_provider","source":"Resend via Replit connector","outcome":"preserve","status":"in_progress","next_action":"Port; needs RESEND_API_KEY + RESEND_FROM_EMAIL"},
- {"capability":"web_push","source":"web-push VAPID admin notifications","outcome":"preserve","status":"in_progress","next_action":"Port"},
- {"capability":"public_endpoints","source":"/api/* express routes","outcome":"preserve","status":"in_progress","next_action":"Server routes at same paths"},
- {"capability":"secrets","source":"SESSION_SECRET, CLERK_*, RESEND_*","outcome":"migrate","status":"in_progress","next_action":"Generate SESSION_SECRET; Clerk keys not needed"},
- {"capability":"schedules","source":"none found","outcome":"none","status":"verified","next_action":""},
- {"capability":"cutover","source":"Replit deployment","outcome":"pending","status":"pending","next_action":"Publish and switch domain"},
- {"capability":"verification","source":"","outcome":"pending","status":"pending","next_action":"Browser checks"}
+  {
+    "capability": "code",
+    "source": "artifacts/rosea (React+wouter storefront)",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "Storefront pages, mobile/desktop artwork and bilingual checkout verified."
+  },
+  {
+    "capability": "schema",
+    "source": "lib/db drizzle (orders, proofs, events, notifications, payment settings, reviews, push)",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "Active Cloud schema applied; new orders and private receipts read back successfully."
+  },
+  {
+    "capability": "schema_inactive",
+    "source": "wallet_* and promotional_banner_* tables (no UI/routes in source)",
+    "outcome": "migrate",
+    "status": "implemented",
+    "next_action": "Wallet, banners and legacy bindings preserved without restoring absent UI; import records when supplied."
+  },
+  {
+    "capability": "records",
+    "source": "Replit PostgreSQL",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Request CSV exports after preview"
+  },
+  {
+    "capability": "auth_identities",
+    "source": "Clerk (admin-only sign-in)",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Identity mapping and email-verification/password-setup flows implemented; original-user export and live email verification still required."
+  },
+  {
+    "capability": "authorization",
+    "source": "STORE_ADMIN_EMAILS verified-email allowlist",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "Caller-scoped role checks and signed-in admin status/moderation verified; assign production admin from verified account."
+  },
+  {
+    "capability": "file_bytes",
+    "source": "Replit Object Storage (payment receipts)",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "New private receipt upload verified; request legacy Object Storage file export."
+  },
+  {
+    "capability": "email_provider",
+    "source": "Resend via Replit connector",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "Resend preserved; secure settings request declined; delivery cannot be verified until settings supplied."
+  },
+  {
+    "capability": "web_push",
+    "source": "web-push VAPID admin notifications",
+    "outcome": "preserve",
+    "status": "pending",
+    "next_action": "VAPID settings endpoint verified (200); subscription and actual notification delivery need a supported browser and published-site verification."
+  },
+  {
+    "capability": "public_endpoints",
+    "source": "/api/* express routes",
+    "outcome": "preserve",
+    "status": "implemented",
+    "next_action": "Source API paths preserved; representative order/private-token and review moderation endpoints verified; production external-caller verification pending."
+  },
+  {
+    "capability": "secrets",
+    "source": "SESSION_SECRET, CLERK_*, RESEND_*",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Storage encryption secret configured; source auth/platform keys replaced; retained Resend settings remain missing."
+  },
+  {
+    "capability": "schedules",
+    "source": "none found",
+    "outcome": "none",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "cutover",
+    "source": "Replit deployment",
+    "outcome": "pending",
+    "status": "pending",
+    "next_action": "Publish and switch domain"
+  },
+  {
+    "capability": "verification",
+    "source": "",
+    "outcome": "pending",
+    "status": "partially_verified",
+    "next_action": "8 tests pass; lint has zero errors; build OK; checkout, receipt, Arabic, admin reversible statuses and review create/approve/delete verified; original users/email/push/cutover pending."
+  },
+  {
+    "capability": "callbacks_webhooks",
+    "source": "Source call sites",
+    "outcome": "preserve",
+    "status": "implemented",
+    "next_action": "No payment webhooks or non-auth OAuth callbacks detected; source-auth callbacks replaced by Cloud authentication."
+  },
+  {
+    "capability": "verification_cleanup",
+    "source": "Agent-created checkout/review checks",
+    "outcome": "remove_test_records",
+    "status": "verified",
+    "next_action": "Temporary verification orders, receipt objects and reviews removed; user-created order retained."
+  }
 ]

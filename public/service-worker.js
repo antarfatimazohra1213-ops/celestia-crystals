@@ -9,8 +9,8 @@ worker.addEventListener("push", (event) => {
   const target = payload.get("url") ?? "/admin";
   event.waitUntil(worker.registration.showNotification(title, {
     body: payload.get("body") ?? "",
-    icon: "/images/celestia-logo.png",
-    badge: "/images/celestia-logo.png",
+    icon: "/favicon.png",
+    badge: "/favicon.png",
     tag: payload.get("tag") ?? "celestia-admin",
     data: target,
     renotify: false,

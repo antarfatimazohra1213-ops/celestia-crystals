@@ -8,6 +8,13 @@
       "when": 1796172185971,
       "tag": "0000_celestia_store_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796215480522,
+      "tag": "0001_preserve_legacy_tables_and_verified_identity_mapping",
+      "breakpoints": true
     }
   ]
 }

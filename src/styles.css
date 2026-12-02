@@ -483,3 +483,7 @@ body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:
   .home-background-star--twinkle { animation: none; opacity: .38; }
   .hero-heading-sparkle { animation: none; opacity: .65; }
 }
+
+/* Google authentication keeps the provider's required neutral identity colors. */
+:root { --google-background: oklch(1 0 0); --google-foreground: oklch(0.239 0 0); --google-border: oklch(0.57 0.004 110); }
+.google-signin { background: var(--google-background); color: var(--google-foreground); border: 1px solid var(--google-border); }

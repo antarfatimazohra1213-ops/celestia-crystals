@@ -20,7 +20,7 @@ type AuthState = { isLoaded: boolean; session: Session | null };
 const AuthContext = createContext<AuthState>({ isLoaded: false, session: null });
 
 function metadataText(user: User, key: string): string | null {
-  const value: unknown = user.user_metadata[key];
+  const value: unknown = user.user_metadata?.[key];
   const parsed = z.string().trim().min(1).safeParse(value);
   return parsed.success ? parsed.data : null;
 }

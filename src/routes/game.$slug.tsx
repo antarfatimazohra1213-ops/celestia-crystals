@@ -1,3 +1,4 @@
+import { img } from "@/config";
 import { createFileRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import GamePage from "@/views/game";
@@ -9,7 +10,7 @@ export const Route = createFileRoute("/game/$slug")({
     const game = getGame(params.slug);
     return game === undefined
       ? pageHead("Game not found", "This game is not available at Celestia Store.")
-      : pageHead(game.name, `Top up ${game.name} with Celestia Store in Algeria.`);
+      : ({ meta: [...pageHead(game.name, `Top up ${game.name} with Celestia Store in Algeria.`).meta, { property: "og:image", content: img(game.image) }, { name: "twitter:image", content: img(game.image) }] });
   },
   component: GameRoute,
 });
