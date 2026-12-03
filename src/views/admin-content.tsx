@@ -66,9 +66,10 @@ function TextsAndSections({ store }: { store: AdminStore }): React.JSX.Element {
 
 function BannerForm({ initial, onDone }: { initial: AdminBanner | null; onDone: () => void }): React.JSX.Element {
   const act = useAdminAction();
+  const initialObjectPath: string | null = null;
   const [b, setB] = useState({
     title_en: initial?.title_en ?? "", title_ar: initial?.title_ar ?? "", destination: initial?.destination ?? "",
-    image: initial?.image ?? "hero.jpg", objectPath: null as string | null, active: initial?.active ?? true, position: String(initial?.position ?? 0),
+    image: initial?.image ?? "hero.jpg", objectPath: initialObjectPath, active: initial?.active ?? true, position: String(initial?.position ?? 0),
   });
   const builtin = b.objectPath === null && !b.image.startsWith("/api/media/") ? b.image : null;
   return (

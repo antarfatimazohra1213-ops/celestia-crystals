@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/api/admin/media")({
@@ -15,10 +16,11 @@ export const Route = createFileRoute("/api/admin/media")({
         } catch {
           return s.errorResponse("invalid_image", 400);
         }
-        const file = form.get("file");
-        if (!(file instanceof File)) {
+        const parsed = z.instanceof(File).safeParse(form.get("file"));
+        if (!parsed.success) {
           return s.errorResponse("invalid_image", 400);
         }
+        const file = parsed.data;
         const { uploadMedia } = await import("@/lib/admin-store.server");
         const result = await uploadMedia(file);
         return result.ok

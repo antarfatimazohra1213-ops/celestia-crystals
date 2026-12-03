@@ -6,8 +6,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { PUBLIC_CATALOG_KEY } from "@/lib/catalog-live";
 import type { AdminAction } from "@/lib/admin-schemas";
 
+const CATEGORIES = ["moba", "rpg", "battle-royale", "romance", "sandbox", "action"] as const;
 const gameRow = z.object({
-  slug: z.string(), name: z.string(), name_ar: z.string(), category: z.enum(["moba", "rpg", "battle-royale", "romance", "sandbox", "action"]).catch("action"), image: z.string(),
+  slug: z.string(), name: z.string(), name_ar: z.string(), category: z.string().transform((v) => CATEGORIES.find((c) => c === v) ?? "action"), image: z.string(),
   currency_en: z.string(), currency_ar: z.string(), tagline_en: z.string(), tagline_ar: z.string(),
   description_en: z.string(), description_ar: z.string(), featured: z.boolean(), popular: z.boolean(), available: z.boolean(), position: z.number(),
 });
@@ -63,7 +64,7 @@ export function adminErrorMessage(error: Error | null): string {
     return "";
   }
   const code = error instanceof ApiError ? error.data.error : "";
-  const messages: Record<string, string> = {
+  const messages = new Map(Object.entries({
     slug_taken: "That web address (slug) is already used by another game.",
     id_taken: "That package ID is already used.",
     invalid_input: "Some fields are missing or invalid. Please check them and try again.",
@@ -72,8 +73,8 @@ export function adminErrorMessage(error: Error | null): string {
     invalid_image: "Please choose a JPG, PNG or WebP image under 5 MB.",
     forbidden: "This account is not allowed to manage CELESTIA.",
     unauthorized: "Your session ended. Please sign in again.",
-  };
-  return messages[code] ?? "Something went wrong while saving. Please try again.";
+  }));
+  return messages.get(code) ?? "Something went wrong while saving. Please try again.";
 }
 
 export async function uploadAdminImage(file: File): Promise<{ objectPath: string; url: string }> {

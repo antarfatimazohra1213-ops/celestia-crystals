@@ -28,6 +28,8 @@ export async function loadAdminStore(): Promise<Json> {
   };
 }
 
+type BannerWrite = { title_en: string; title_ar: string; destination: string | null; builtin_image: string | null; active: boolean; position: number; updated_at: string; image_id?: string | null };
+
 export async function runAdminAction(input: AdminAction, adminUserId: string): Promise<ActionResult> {
   const now = new Date().toISOString();
   switch (input.action) {
@@ -81,9 +83,7 @@ export async function runAdminAction(input: AdminAction, adminUserId: string): P
       let imageId: string | null | undefined;
       if (b.object_path !== null) {
         const existing = await supabaseAdmin.from("promotional_banner_images").select("id").eq("object_path", b.object_path).maybeSingle();
-        if (existing.data !== null) {
-          imageId = existing.data.id;
-        } else {
+        if (existing.data === null) {
           const inserted = await supabaseAdmin.from("promotional_banner_images").insert({
             admin_user_id: adminUserId, source_path: b.object_path, object_path: b.object_path, content_type: "image/*", size_bytes: 0,
           }).select("id").single();
@@ -91,14 +91,18 @@ export async function runAdminAction(input: AdminAction, adminUserId: string): P
             return fail("save_failed", 503);
           }
           imageId = inserted.data.id;
+        } else {
+          imageId = existing.data.id;
         }
       } else if (b.builtin_image !== null) {
         imageId = null;
       }
-      const row = {
+      const row: BannerWrite = {
         title_en: b.title_en, title_ar: b.title_ar, destination, builtin_image: b.builtin_image, active: b.active, position: b.position, updated_at: now,
-        ...(imageId === undefined ? {} : { image_id: imageId }),
       };
+      if (imageId !== undefined) {
+        row.image_id = imageId;
+      }
       const { error } = input.id === null
         ? await supabaseAdmin.from("promotional_banners").insert(row)
         : await supabaseAdmin.from("promotional_banners").update(row).eq("id", input.id);
@@ -115,6 +119,9 @@ export async function runAdminAction(input: AdminAction, adminUserId: string): P
         contact_email: blankToNull(s.contact_email), updated_at: now, updated_by: adminUserId,
       }).eq("id", 1);
       return error === null ? { ok: true } : fail("save_failed", 503);
+    }
+    default: {
+      return fail("invalid_input");
     }
   }
 }

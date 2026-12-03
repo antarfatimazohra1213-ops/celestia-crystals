@@ -55,19 +55,19 @@ export function AdminShell({ title, subtitle, next, children }: { title: string;
         <Link href={`/sign-in?next=${encodeURIComponent(next)}`} className="btn-rose mt-5 inline-flex rounded-full px-6 py-3 text-sm font-bold">Sign in</Link>
       </section>
     );
-  } else if (access.error !== null) {
-    const forbidden = access.error instanceof ApiError && access.error.status === 403;
-    body = (
-      <div role="alert" className="soft-card rounded-3xl p-7 text-center text-sm text-[hsl(var(--wine))]">
-        {forbidden ? "This account is not allowed to manage CELESTIA." : "The dashboard could not load. Please try again."}
-      </div>
-    );
-  } else {
+  } else if (access.error === null) {
     body = (
       <>
         <AdminNav />
         {children}
       </>
+    );
+  } else {
+    const forbidden = access.error instanceof ApiError && access.error.status === 403;
+    body = (
+      <div role="alert" className="soft-card rounded-3xl p-7 text-center text-sm text-[hsl(var(--wine))]">
+        {forbidden ? "This account is not allowed to manage CELESTIA." : "The dashboard could not load. Please try again."}
+      </div>
     );
   }
   return (

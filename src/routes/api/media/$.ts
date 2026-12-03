@@ -5,7 +5,8 @@ export const Route = createFileRoute("/api/media/$")({
   server: {
     handlers: {
       GET: async ({ params }) => {
-        const path = params._splat ?? "";
+        const { _splat: splat } = params;
+        const path = splat ?? "";
         if (!/^media\/[0-9a-f-]{36}\.(jpg|png|webp)$/u.test(path)) {
           return new Response("Not found", { status: 404 });
         }

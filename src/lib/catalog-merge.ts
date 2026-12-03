@@ -58,13 +58,15 @@ function toPackage(row: PackageRow, discount: DiscountRow | undefined): Package 
   return name === undefined ? null : { id: row.id, amount: null, priceDzd, name, ...extra };
 }
 
+export type MergedCatalog = { games: Array<Game>; offers: Array<LiveOffer> };
+
 export function mergeCatalog(
   statics: ReadonlyArray<Game>,
   games: ReadonlyArray<GameRow>,
   packages: ReadonlyArray<PackageRow>,
   discounts: ReadonlyArray<DiscountRow>,
   now: Date,
-): { games: Array<Game>; offers: Array<LiveOffer> } {
+): MergedCatalog {
   const liveDiscount = new Map<string, DiscountRow>();
   for (const d of discounts) {
     if (!isDiscountLive(d, now)) {
@@ -77,13 +79,13 @@ export function mergeCatalog(
   }
   const out: Array<Game> = [];
   const offers: Array<LiveOffer> = [];
-  for (const row of [...games].sort((a, b) => a.position - b.position || a.name.localeCompare(b.name))) {
+  for (const row of games.toSorted((a, b) => a.position - b.position || a.name.localeCompare(b.name))) {
     if (!row.available) {
       continue;
     }
     const base = statics.find((g) => g.slug === row.slug);
     const pkgs: Array<Package> = [];
-    for (const p of packages.filter((x) => x.game_slug === row.slug && x.available).sort((a, b) => a.position - b.position)) {
+    for (const p of packages.filter((x) => x.game_slug === row.slug && x.available).toSorted((a, b) => a.position - b.position)) {
       const discount = liveDiscount.get(p.id);
       const pkg = toPackage(p, discount);
       if (pkg === null) {
@@ -106,7 +108,7 @@ export function mergeCatalog(
       aliases: base?.aliases ?? [],
       currency: text(row.currency_en, row.currency_ar),
       category: categoryOf(row.category),
-      image: row.image !== "" ? row.image : base?.image ?? "hero.jpg",
+      image: row.image === "" ? base?.image ?? "hero.jpg" : row.image,
       featured: row.featured,
       popular: row.popular,
       tagline: text(row.tagline_en, row.tagline_ar),

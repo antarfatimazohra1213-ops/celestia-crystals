@@ -5,7 +5,7 @@ import { AdminShell } from "@/components/admin/admin-shell";
 import { useAdminOverview } from "@/lib/admin-client";
 import { formatDZD, usePageMeta } from "@/lib/format";
 
-const STATUS_LABEL: Record<string, string> = { pending: "Pending", accepted: "Accepted", rejected: "Rejected", processing: "Processing", completed: "Completed" };
+const STATUS_LABEL = new Map([["pending", "Pending"], ["accepted", "Accepted"], ["rejected", "Rejected"], ["processing", "Processing"], ["completed", "Completed"]]);
 const when = (iso: string): string => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
 
 function Overview(): React.JSX.Element {
@@ -57,7 +57,7 @@ function Overview(): React.JSX.Element {
               {d.activity.map((a) => (
                 <li key={`${a.reference}-${a.at}-${a.status}`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 py-2.5">
                   <span className="min-w-0"><span className="block truncate font-semibold">{a.reference}</span><span className="block truncate text-xs text-muted-foreground">{a.customer}</span></span>
-                  <span className="text-end"><span className="block text-xs font-bold text-[hsl(var(--wine))]">{STATUS_LABEL[a.status] ?? a.status}</span><span className="block text-xs text-muted-foreground">{when(a.at)}</span></span>
+                  <span className="text-end"><span className="block text-xs font-bold text-[hsl(var(--wine))]">{STATUS_LABEL.get(a.status) ?? a.status}</span><span className="block text-xs text-muted-foreground">{when(a.at)}</span></span>
                 </li>
               ))}
             </ul>

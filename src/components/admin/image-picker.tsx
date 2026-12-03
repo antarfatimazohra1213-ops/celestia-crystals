@@ -15,7 +15,7 @@ export function ImagePicker({ value, onChange, onUploaded, label = "Image" }: {
     <div className={labelCls}>
       <span>{label}</span>
       <div className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-3">
-        {value !== "" ? <img src={img(value)} alt="" className="aspect-[4/5] w-20 rounded-xl object-cover" /> : <span className="aspect-[4/5] w-20 rounded-xl bg-secondary" />}
+        {value === "" ? <span className="aspect-[4/5] w-20 rounded-xl bg-secondary" /> : <img src={img(value)} alt="" className="aspect-[4/5] w-20 rounded-xl object-cover" />}
         <div className="grid gap-2 font-normal">
           <select className={fieldCls} aria-label={`${label}: built-in artwork`} value={builtin ? value : ""} onChange={(e) => { if (e.target.value !== "") { onChange(e.target.value); } }}>
             <option value="">{builtin ? "Built-in artwork" : "Uploaded image (choose built-in to replace)"}</option>
@@ -29,10 +29,17 @@ export function ImagePicker({ value, onChange, onUploaded, label = "Image" }: {
                 e.target.value = "";
                 if (file === undefined) { return; }
                 setBusy(true); setError("");
-                uploadAdminImage(file)
-                  .then((r) => { onChange(r.url); onUploaded?.(r.objectPath); })
-                  .catch((err: unknown) => { setError(adminErrorMessage(err instanceof Error ? err : null)); })
-                  .finally(() => { setBusy(false); });
+                void (async (): Promise<void> => {
+                  try {
+                    const r = await uploadAdminImage(file);
+                    onChange(r.url);
+                    onUploaded?.(r.objectPath);
+                  } catch (error_) {
+                    setError(adminErrorMessage(error_ instanceof Error ? error_ : null));
+                  } finally {
+                    setBusy(false);
+                  }
+                })();
               }} />
           </label>
           {error !== "" && <p role="alert" className="text-xs text-destructive">{error}</p>}

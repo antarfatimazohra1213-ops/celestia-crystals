@@ -41,7 +41,7 @@ function DiscountForm({ store, initial, onDone }: { store: AdminStore; initial: 
           ))}
         </select>
       </Field>
-      <Field label={`Promotional price (DZD)${pkg?.price_dzd != null ? ` — regular ${formatDZD(pkg.price_dzd, "en")}` : ""}`}><input required inputMode="numeric" className={fieldCls} value={d.price} onChange={(e) => { setD({ ...d, price: e.target.value.replaceAll(/\D/gu, "") }); }} /></Field>
+      <Field label={`Promotional price (DZD)${pkg === undefined || pkg.price_dzd === null ? "" : ` — regular ${formatDZD(pkg.price_dzd, "en")}`}`}><input required inputMode="numeric" className={fieldCls} value={d.price} onChange={(e) => { setD({ ...d, price: e.target.value.replaceAll(/\D/gu, "") }); }} /></Field>
       <Field label="Offer title (English)"><input required className={fieldCls} value={d.title_en} onChange={(e) => { setD({ ...d, title_en: e.target.value }); }} /></Field>
       <Field label="Offer title (Arabic)"><input dir="rtl" className={fieldCls} value={d.title_ar} onChange={(e) => { setD({ ...d, title_ar: e.target.value }); }} /></Field>
       <Field label="Details (English)"><input className={fieldCls} value={d.detail_en} onChange={(e) => { setD({ ...d, detail_en: e.target.value }); }} /></Field>

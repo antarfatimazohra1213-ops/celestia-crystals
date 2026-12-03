@@ -47,7 +47,7 @@ export function useContentText(): (key: string, fallback: string, lang: Lang) =>
   const { content } = useCatalog();
   return (key, fallback, lang) => {
     const item = content[key];
-    const value = item === undefined ? "" : item[lang].trim() !== "" ? item[lang] : item.en;
+    const value = item === undefined ? "" : item[lang].trim() === "" ? item.en : item[lang];
     return value.trim() === "" ? fallback : value;
   };
 }
@@ -57,7 +57,9 @@ export function useSectionVisible(): (key: string) => boolean {
   return (key) => content[`section.${key}`]?.visible ?? true;
 }
 
-export function useStoreContact(): { waLink: (text?: string) => string; settings: PublicSettings } {
+export type StoreContact = { waLink: (text?: string) => string; settings: PublicSettings };
+
+export function useStoreContact(): StoreContact {
   const { settings } = useCatalog();
   return {
     settings,

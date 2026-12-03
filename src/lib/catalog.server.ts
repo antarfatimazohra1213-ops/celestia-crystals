@@ -61,7 +61,7 @@ export async function loadBanners(onlyActive: boolean): Promise<Array<PublicBann
   }
   return data.map((b) => {
     const objectPath = b.promotional_banner_images?.object_path ?? null;
-    const image = objectPath !== null ? mediaUrl(objectPath) : b.builtin_image ?? "hero.jpg";
+    const image = objectPath === null ? b.builtin_image ?? "hero.jpg" : mediaUrl(objectPath);
     return {
       id: b.id, title: { en: b.title_en, ar: b.title_ar === "" ? b.title_en : b.title_ar }, destination: b.destination, image,
       active: b.active, position: b.position, builtinImage: b.builtin_image, imageId: b.image_id, titleEn: b.title_en, titleAr: b.title_ar,
