@@ -64,3 +64,6 @@ them unused.
 - The database (catalog_games/packages/discounts, site_content, store_settings, promotional_banners) is the source of truth for the public catalog; `src/data/catalog.ts` only seeds it once and supplies per-game account/server fields. Why: admin edits must reach the public site.
 - Admin writes go only through `/api/admin/store` and `/api/admin/media`, which call `requireAdmin`; the tables stay service-role only. Why: permissions enforced on the backend.
 - Uploaded images live in the private `store-media` bucket and are served by `/api/media/$`. Why: public buckets are blocked in this workspace.
+
+## AI product photos
+- Product photos are generated once with `@lovable.dev/ai-gateway` (prompt in `src/lib/product-photo.ts`), stored in `store-media` and set as `catalog_games.image`; the original artwork keys stay in `src/data/catalog.ts`. Why: brand-safe imagery without logos or trademarked characters, reversible from the admin image picker.

@@ -10,3 +10,7 @@
 - [ ] Verify original-user confirmation/password setup (awaiting user exports and email interaction)
 - [ ] Publish/domain cutover (awaiting publishing)
 - [ ] Verify push subscription and delivery (awaiting supported browser/published site)
+
+## Open
+- [done] AI-generated CELESTIA product photos for each game
+- SEO / AI search review: fix issues and report realistic ranking targets
