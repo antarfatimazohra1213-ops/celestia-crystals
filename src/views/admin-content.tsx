@@ -9,6 +9,8 @@ import { en, ar } from "@/lib/dict";
 import { usePageMeta } from "@/lib/format";
 import { img } from "@/config";
 
+type BannerDraft = { title_en: string; title_ar: string; destination: string; image: string; objectPath: string | null; active: boolean; position: string };
+
 const TEXTS = [
   { key: "hero.badge", label: "Homepage badge", en: en.hero.badge, ar: ar.hero.badge, long: false },
   { key: "hero.title", label: "Homepage headline", en: en.hero.title, ar: ar.hero.title, long: false },
@@ -66,10 +68,9 @@ function TextsAndSections({ store }: { store: AdminStore }): React.JSX.Element {
 
 function BannerForm({ initial, onDone }: { initial: AdminBanner | null; onDone: () => void }): React.JSX.Element {
   const act = useAdminAction();
-  const initialObjectPath: string | null = null;
-  const [b, setB] = useState({
+  const [b, setB] = useState<BannerDraft>({
     title_en: initial?.title_en ?? "", title_ar: initial?.title_ar ?? "", destination: initial?.destination ?? "",
-    image: initial?.image ?? "hero.jpg", objectPath: initialObjectPath, active: initial?.active ?? true, position: String(initial?.position ?? 0),
+    image: initial?.image ?? "hero.jpg", objectPath: null, active: initial?.active ?? true, position: String(initial?.position ?? 0),
   });
   const builtin = b.objectPath === null && !b.image.startsWith("/api/media/") ? b.image : null;
   return (

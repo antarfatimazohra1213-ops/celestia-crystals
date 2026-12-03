@@ -42,7 +42,7 @@ function Overview(): React.JSX.Element {
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-5">
           {Object.entries(d.byStatus).map(([status, n]) => (
             <div key={status} className="rounded-2xl bg-secondary/60 p-3 text-center">
-              <p className="text-xs font-semibold text-muted-foreground">{STATUS_LABEL[status] ?? status}</p>
+              <p className="text-xs font-semibold text-muted-foreground">{STATUS_LABEL.get(status) ?? status}</p>
               <p className="mt-1 text-2xl font-bold text-[hsl(var(--wine))]">{n}</p>
             </div>
           ))}
