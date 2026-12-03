@@ -13,4 +13,4 @@
 
 ## Open
 - [done] AI-generated CELESTIA product photos for each game
-- SEO / AI search review: fix issues and report realistic ranking targets
+- SEO / AI search review: waiting on approval to fix; sitemap needs a published address first
