@@ -73,6 +73,40 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_site_notifications: {
+        Row: {
+          created_at: string
+          dedupe_key: string
+          id: string
+          kind: string
+          link: string
+          read_at: string | null
+          title_ar: string
+          title_en: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          dedupe_key: string
+          id?: string
+          kind: string
+          link?: string
+          read_at?: string | null
+          title_ar: string
+          title_en: string
+        }
+        Update: {
+          created_at?: string
+          dedupe_key?: string
+          id?: string
+          kind?: string
+          link?: string
+          read_at?: string | null
+          title_ar?: string
+          title_en?: string
+        }
+        Relationships: []
+      }
       catalog_discounts: {
         Row: {
           active: boolean
@@ -514,6 +548,49 @@ export type Database = {
           status?: Database["public"]["Enums"]["customer_review_status"]
         }
         Relationships: []
+      }
+      customer_status_notifications: {
+        Row: {
+          created_at: string
+          id: string
+          order_id: string
+          read_at: string | null
+          status: Database["public"]["Enums"]["customer_order_status"]
+          status_event_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          order_id: string
+          read_at?: string | null
+          status: Database["public"]["Enums"]["customer_order_status"]
+          status_event_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          order_id?: string
+          read_at?: string | null
+          status?: Database["public"]["Enums"]["customer_order_status"]
+          status_event_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_status_notifications_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "customer_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_status_notifications_status_event_id_fkey"
+            columns: ["status_event_id"]
+            isOneToOne: true
+            referencedRelation: "customer_order_status_events"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       legacy_user_identities: {
         Row: {

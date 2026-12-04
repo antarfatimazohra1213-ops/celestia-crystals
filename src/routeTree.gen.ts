@@ -48,6 +48,7 @@ import { Route as ApiAdminStoreRouteImport } from './routes/api/admin/store'
 import { Route as ApiMediaSplatRouteImport } from './routes/api/media/$'
 import { Route as ApiOrdersIndexRouteImport } from './routes/api/orders/index'
 import { Route as ApiReviewsIndexRouteImport } from './routes/api/reviews/index'
+import { Route as ApiAdminNotificationsIndexRouteImport } from './routes/api/admin/notifications/index'
 import { Route as ApiAdminOrderNotificationsIndexRouteImport } from './routes/api/admin/order-notifications/index'
 import { Route as ApiAdminOrderPaymentMethodsIndexRouteImport } from './routes/api/admin/order-payment-methods/index'
 import { Route as ApiAdminOrderPaymentMethodsMethodRouteImport } from './routes/api/admin/order-payment-methods/$method'
@@ -59,6 +60,7 @@ import { Route as ApiAdminPushNotificationsSubscriptionsRouteImport } from './ro
 import { Route as ApiAdminPushNotificationsTestRouteImport } from './routes/api/admin/push-notifications/test'
 import { Route as ApiAdminReviewsIndexRouteImport } from './routes/api/admin/reviews/index'
 import { Route as ApiOrdersReferenceStatusRouteImport } from './routes/api/orders/$reference/status'
+import { Route as ApiOrdersNotificationsIndexRouteImport } from './routes/api/orders/notifications/index'
 import { Route as ApiAdminOrderNotificationsIdReadRouteImport } from './routes/api/admin/order-notifications/$id/read'
 import { Route as ApiAdminOrdersIdIndexRouteImport } from './routes/api/admin/orders/$id/index'
 import { Route as ApiAdminOrdersIdPaymentProofRouteImport } from './routes/api/admin/orders/$id/payment-proof'
@@ -265,6 +267,12 @@ const ApiReviewsIndexRoute = ApiReviewsIndexRouteImport.update({
   path: '/api/reviews/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminNotificationsIndexRoute =
+  ApiAdminNotificationsIndexRouteImport.update({
+    id: '/api/admin/notifications/',
+    path: '/api/admin/notifications/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiAdminOrderNotificationsIndexRoute =
   ApiAdminOrderNotificationsIndexRouteImport.update({
     id: '/api/admin/order-notifications/',
@@ -326,6 +334,12 @@ const ApiOrdersReferenceStatusRoute =
   ApiOrdersReferenceStatusRouteImport.update({
     id: '/api/orders/$reference/status',
     path: '/api/orders/$reference/status',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiOrdersNotificationsIndexRoute =
+  ApiOrdersNotificationsIndexRouteImport.update({
+    id: '/api/orders/notifications/',
+    path: '/api/orders/notifications/',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiAdminOrderNotificationsIdReadRoute =
@@ -426,11 +440,13 @@ export interface FileRoutesByFullPath {
   '/api/admin/push-notifications/subscriptions': typeof ApiAdminPushNotificationsSubscriptionsRoute
   '/api/admin/push-notifications/test': typeof ApiAdminPushNotificationsTestRoute
   '/api/orders/$reference/status': typeof ApiOrdersReferenceStatusRoute
+  '/api/admin/notifications/': typeof ApiAdminNotificationsIndexRoute
   '/api/admin/order-notifications/': typeof ApiAdminOrderNotificationsIndexRoute
   '/api/admin/order-payment-methods/': typeof ApiAdminOrderPaymentMethodsIndexRoute
   '/api/admin/orders/': typeof ApiAdminOrdersIndexRoute
   '/api/admin/push-notifications/': typeof ApiAdminPushNotificationsIndexRoute
   '/api/admin/reviews/': typeof ApiAdminReviewsIndexRoute
+  '/api/orders/notifications/': typeof ApiOrdersNotificationsIndexRoute
   '/api/admin/order-notifications/$id/read': typeof ApiAdminOrderNotificationsIdReadRoute
   '/api/admin/orders/$id/payment-proof': typeof ApiAdminOrdersIdPaymentProofRoute
   '/api/admin/reviews/$id/approve': typeof ApiAdminReviewsIdApproveRoute
@@ -487,11 +503,13 @@ export interface FileRoutesByTo {
   '/api/admin/push-notifications/subscriptions': typeof ApiAdminPushNotificationsSubscriptionsRoute
   '/api/admin/push-notifications/test': typeof ApiAdminPushNotificationsTestRoute
   '/api/orders/$reference/status': typeof ApiOrdersReferenceStatusRoute
+  '/api/admin/notifications': typeof ApiAdminNotificationsIndexRoute
   '/api/admin/order-notifications': typeof ApiAdminOrderNotificationsIndexRoute
   '/api/admin/order-payment-methods': typeof ApiAdminOrderPaymentMethodsIndexRoute
   '/api/admin/orders': typeof ApiAdminOrdersIndexRoute
   '/api/admin/push-notifications': typeof ApiAdminPushNotificationsIndexRoute
   '/api/admin/reviews': typeof ApiAdminReviewsIndexRoute
+  '/api/orders/notifications': typeof ApiOrdersNotificationsIndexRoute
   '/api/admin/order-notifications/$id/read': typeof ApiAdminOrderNotificationsIdReadRoute
   '/api/admin/orders/$id/payment-proof': typeof ApiAdminOrdersIdPaymentProofRoute
   '/api/admin/reviews/$id/approve': typeof ApiAdminReviewsIdApproveRoute
@@ -549,11 +567,13 @@ export interface FileRoutesById {
   '/api/admin/push-notifications/subscriptions': typeof ApiAdminPushNotificationsSubscriptionsRoute
   '/api/admin/push-notifications/test': typeof ApiAdminPushNotificationsTestRoute
   '/api/orders/$reference/status': typeof ApiOrdersReferenceStatusRoute
+  '/api/admin/notifications/': typeof ApiAdminNotificationsIndexRoute
   '/api/admin/order-notifications/': typeof ApiAdminOrderNotificationsIndexRoute
   '/api/admin/order-payment-methods/': typeof ApiAdminOrderPaymentMethodsIndexRoute
   '/api/admin/orders/': typeof ApiAdminOrdersIndexRoute
   '/api/admin/push-notifications/': typeof ApiAdminPushNotificationsIndexRoute
   '/api/admin/reviews/': typeof ApiAdminReviewsIndexRoute
+  '/api/orders/notifications/': typeof ApiOrdersNotificationsIndexRoute
   '/api/admin/order-notifications/$id/read': typeof ApiAdminOrderNotificationsIdReadRoute
   '/api/admin/orders/$id/payment-proof': typeof ApiAdminOrdersIdPaymentProofRoute
   '/api/admin/reviews/$id/approve': typeof ApiAdminReviewsIdApproveRoute
@@ -612,11 +632,13 @@ export interface FileRouteTypes {
     | '/api/admin/push-notifications/subscriptions'
     | '/api/admin/push-notifications/test'
     | '/api/orders/$reference/status'
+    | '/api/admin/notifications/'
     | '/api/admin/order-notifications/'
     | '/api/admin/order-payment-methods/'
     | '/api/admin/orders/'
     | '/api/admin/push-notifications/'
     | '/api/admin/reviews/'
+    | '/api/orders/notifications/'
     | '/api/admin/order-notifications/$id/read'
     | '/api/admin/orders/$id/payment-proof'
     | '/api/admin/reviews/$id/approve'
@@ -673,11 +695,13 @@ export interface FileRouteTypes {
     | '/api/admin/push-notifications/subscriptions'
     | '/api/admin/push-notifications/test'
     | '/api/orders/$reference/status'
+    | '/api/admin/notifications'
     | '/api/admin/order-notifications'
     | '/api/admin/order-payment-methods'
     | '/api/admin/orders'
     | '/api/admin/push-notifications'
     | '/api/admin/reviews'
+    | '/api/orders/notifications'
     | '/api/admin/order-notifications/$id/read'
     | '/api/admin/orders/$id/payment-proof'
     | '/api/admin/reviews/$id/approve'
@@ -734,11 +758,13 @@ export interface FileRouteTypes {
     | '/api/admin/push-notifications/subscriptions'
     | '/api/admin/push-notifications/test'
     | '/api/orders/$reference/status'
+    | '/api/admin/notifications/'
     | '/api/admin/order-notifications/'
     | '/api/admin/order-payment-methods/'
     | '/api/admin/orders/'
     | '/api/admin/push-notifications/'
     | '/api/admin/reviews/'
+    | '/api/orders/notifications/'
     | '/api/admin/order-notifications/$id/read'
     | '/api/admin/orders/$id/payment-proof'
     | '/api/admin/reviews/$id/approve'
@@ -796,11 +822,13 @@ export interface RootRouteChildren {
   ApiAdminPushNotificationsSubscriptionsRoute: typeof ApiAdminPushNotificationsSubscriptionsRoute
   ApiAdminPushNotificationsTestRoute: typeof ApiAdminPushNotificationsTestRoute
   ApiOrdersReferenceStatusRoute: typeof ApiOrdersReferenceStatusRoute
+  ApiAdminNotificationsIndexRoute: typeof ApiAdminNotificationsIndexRoute
   ApiAdminOrderNotificationsIndexRoute: typeof ApiAdminOrderNotificationsIndexRoute
   ApiAdminOrderPaymentMethodsIndexRoute: typeof ApiAdminOrderPaymentMethodsIndexRoute
   ApiAdminOrdersIndexRoute: typeof ApiAdminOrdersIndexRoute
   ApiAdminPushNotificationsIndexRoute: typeof ApiAdminPushNotificationsIndexRoute
   ApiAdminReviewsIndexRoute: typeof ApiAdminReviewsIndexRoute
+  ApiOrdersNotificationsIndexRoute: typeof ApiOrdersNotificationsIndexRoute
   ApiAdminOrderNotificationsIdReadRoute: typeof ApiAdminOrderNotificationsIdReadRoute
   ApiAdminOrdersIdPaymentProofRoute: typeof ApiAdminOrdersIdPaymentProofRoute
   ApiAdminReviewsIdApproveRoute: typeof ApiAdminReviewsIdApproveRoute
@@ -1087,6 +1115,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiReviewsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/notifications/': {
+      id: '/api/admin/notifications/'
+      path: '/api/admin/notifications'
+      fullPath: '/api/admin/notifications/'
+      preLoaderRoute: typeof ApiAdminNotificationsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/order-notifications/': {
       id: '/api/admin/order-notifications/'
       path: '/api/admin/order-notifications'
@@ -1162,6 +1197,13 @@ declare module '@tanstack/react-router' {
       path: '/api/orders/$reference/status'
       fullPath: '/api/orders/$reference/status'
       preLoaderRoute: typeof ApiOrdersReferenceStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/orders/notifications/': {
+      id: '/api/orders/notifications/'
+      path: '/api/orders/notifications'
+      fullPath: '/api/orders/notifications/'
+      preLoaderRoute: typeof ApiOrdersNotificationsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/admin/order-notifications/$id/read': {
@@ -1279,11 +1321,13 @@ const rootRouteChildren: RootRouteChildren = {
     ApiAdminPushNotificationsSubscriptionsRoute,
   ApiAdminPushNotificationsTestRoute: ApiAdminPushNotificationsTestRoute,
   ApiOrdersReferenceStatusRoute: ApiOrdersReferenceStatusRoute,
+  ApiAdminNotificationsIndexRoute: ApiAdminNotificationsIndexRoute,
   ApiAdminOrderNotificationsIndexRoute: ApiAdminOrderNotificationsIndexRoute,
   ApiAdminOrderPaymentMethodsIndexRoute: ApiAdminOrderPaymentMethodsIndexRoute,
   ApiAdminOrdersIndexRoute: ApiAdminOrdersIndexRoute,
   ApiAdminPushNotificationsIndexRoute: ApiAdminPushNotificationsIndexRoute,
   ApiAdminReviewsIndexRoute: ApiAdminReviewsIndexRoute,
+  ApiOrdersNotificationsIndexRoute: ApiOrdersNotificationsIndexRoute,
   ApiAdminOrderNotificationsIdReadRoute: ApiAdminOrderNotificationsIdReadRoute,
   ApiAdminOrdersIdPaymentProofRoute: ApiAdminOrdersIdPaymentProofRoute,
   ApiAdminReviewsIdApproveRoute: ApiAdminReviewsIdApproveRoute,
